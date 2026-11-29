@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Counter — DSA Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient particles -->
+    <canvas id="particles"></canvas>
+
+    <!-- Toast notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Combo popup -->
+    <div id="combo-popup" class="combo-popup hidden"></div>
+
+    <!-- Full-screen confetti canvas -->
+    <canvas id="confetti"></canvas>
+
+    <!-- ===== GAME WRAPPER ===== -->
+    <div class="game-wrapper">
+
+        <!-- HEADER -->
+        <header class="game-header">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none"><rect x="4" y="12" width="40" height="24" rx="4" stroke="#fbbf24" stroke-width="2.5"/><path d="M16 12v24M32 12v24" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="24" cy="24" r="4" fill="#fbbf24"/></svg>
+                </div>
+                <div>
+                    <h1>Ticket Counter</h1>
+                    <p class="tagline">Answer DSA challenges. Serve customers. Don't lose your cool.</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="btn-sound" class="icon-btn" title="Toggle Sound">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+                </button>
+                <button id="btn-pause" class="icon-btn" title="Pause Game">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- STATS BAR -->
+        <section class="stats-bar">
+            <div class="stat-card lives-card">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Lives</span>
+                    <span class="stat-value" id="lives">
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                    </span>
+                </div>
+            </div>
+            <div class="stat-card score-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-info">
+                    <span class="stat-label">Score</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+            </div>
+            <div class="stat-card combo-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-info">
+                    <span class="stat-label">Combo</span>
+                    <span class="stat-value" id="combo">x0</span>
+                </div>
+            </div>
+            <div class="stat-card tickets-card">
+                <div class="stat-icon">🎟️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Tickets Sold</span>
+                    <span class="stat-value" id="sold">0</span>
+                </div>
+            </div>
+            <div class="stat-card timer-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Time Left</span>
+                    <span class="stat-value" id="timer">30</span>
+                </div>
+                <div class="timer-ring">
+                    <svg viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                        <circle id="timer-circle" cx="18" cy="18" r="15.5" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== MAIN GAME AREA ===== -->
+        <div class="game-body">
+
+            <!-- LEFT: VISUAL SCENE -->
+            <section class="scene-panel">
+                <h2 class="panel-title"><span class="title-dot"></span> Ticket Counter</h2>
+
+                <!-- The animated counter scene -->
+                <div class="counter-scene" id="counter-scene">
+                    <!-- Counter desk -->
+                    <div class="counter-desk">
+                        <div class="desk-sign">NOW SERVING</div>
+                        <div class="desk-number" id="desk-number">1</div>
+                        <div class="desk-surface"></div>
+                        <div class="clerk-avatar" id="clerk">
+                            <div class="person clerk-person">
+                                <div class="person-head clerk-head">
+                                    <div class="hair clerk-hair"></div>
+                                    <div class="face">
+                                        <div class="eye left-eye"></div>
+                                        <div class="eye right-eye"></div>
+                                        <div class="mouth clerk-mouth"></div>
+                                    </div>
+                                </div>
+                                <div class="person-body clerk-body">
+                                    <div class="arm left-arm"></div>
+                                    <div class="arm right-arm"></div>
+                                    <div class="name-tag">YOU</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rope barrier -->
+                    <div class="rope-barrier">
+                        <div class="rope-post"></div>
+                        <div class="rope-line"></div>
+                        <div class="rope-post"></div>
+                        <div class="rope-line"></div>
+                        <div class="rope-post"></div>
+                    </div>
+
+                    <!-- Customer queue (populated by JS) -->
+                    <div class="customer-queue" id="customer-queue"></div>
+
+                    <!-- Floor -->
+                    <div class="floor-tiles"></div>
+                </div>
+
+                <!-- Current customer info -->
+                <div class="current-customer-info">
+                    <div class="customer-portrait" id="current-portrait">
+                        <div class="person customer-person" id="current-customer-visual">
+                            <div class="person-head">
+                                <div class="hair" id="current-hair"></div>
+                                <div class="face">
+                                    <div class="eye left-eye"></div>
+                                    <div class="eye right-eye"></div>
+                                    <div class="mouth" id="current-mouth"></div>
+                                </div>
+                            </div>
+                            <div class="person-body" id="current-body">
+                                <div class="arm left-arm"></div>
+                                <div class="arm right-arm"></div>
+                            </div>
+                        </div>
+                        <div class="speech-bubble" id="speech-bubble">
+                            <span id="speech-text">Hi! I need a ticket please!</span>
+                        </div>
+                    </div>
+                    <div class="customer-details">
+                        <h3 id="customer-name">Customer #1</h3>
+                        <div class="anger-meter">
+                            <div class="anger-label">
+                                <span>Patience</span>
+                                <span id="anger-emoji">😊</span>
+                            </div>
+                            <div class="anger-track">
+                                <div class="anger-fill" id="anger-fill"></div>
+                            </div>
+                            <span class="anger-value" id="anger-value">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: QUESTION PANEL -->
+            <section class="question-panel">
+                <h2 class="panel-title"><span class="title-dot blue"></span> DSA Challenge</h2>
+
+                <div class="question-card" id="question-card">
+                    <div class="question-number" id="question-number">Q1</div>
+                    <p class="question-text" id="question">Loading question...</p>
+                </div>
+
+                <div class="options-grid" id="options"></div>
+
+                <div class="question-footer">
+                    <span id="status" class="status-text">Connecting to game engine...</span>
+                    <span id="q-progress" class="q-progress"></span>
+                </div>
+            </section>
+
+        </div><!-- /game-body -->
+
+    </div><!-- /game-wrapper -->
+
+    <!-- GAME OVER OVERLAY -->
+    <div class="overlay hidden" id="game-over-overlay">
+        <div class="overlay-card">
+            <div class="overlay-icon" id="overlay-icon">💀</div>
+            <h2 id="overlay-title">Game Over</h2>
+            <p id="overlay-message">The customer lost their patience!</p>
+            <div class="overlay-stats">
+                <div><span>Score</span><strong id="final-score">0</strong></div>
+                <div><span>Tickets Sold</span><strong id="final-tickets">0</strong></div>
+                <div><span>Best Combo</span><strong id="final-combo">x0</strong></div>
+            </div>
+            <button class="btn-restart" id="btn-restart">Play Again</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="script.js"></script>
+    <script src="game.js"></script>
+
+</body>
+</html>
