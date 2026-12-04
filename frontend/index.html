@@ -87,8 +87,11 @@
             <div class="stat-card combo-card">
                 <div class="stat-icon" aria-hidden="true">🔥</div>
                 <div class="stat-info">
-                    <span class="stat-label">Streak</span>
+                    <span class="stat-label">Streak / Fever</span>
                     <span class="stat-value" id="combo">x0</span>
+                    <div class="fever-meter" title="Reach 3 streak for 2x Fever Mode!">
+                        <div class="fever-meter-fill" id="fever-meter-fill"></div>
+                    </div>
                 </div>
             </div>
             <div class="stat-card tickets-card">
@@ -175,16 +178,16 @@
 
                 <!-- Interactive Lifelines -->
                 <div class="lifelines-bar" aria-label="Power-ups">
-                    <button id="lifeline-5050" class="lifeline-btn" type="button" title="Eliminate 2 wrong options (H)">
-                        <span>✂️ 50 / 50</span>
+                    <button id="lifeline-5050" class="lifeline-btn" type="button" title="Eliminate 2 wrong options or auto-fill next trace step (H)">
+                        <span>✂️ 50/50 <kbd class="ll-key">H</kbd></span>
                         <span class="ll-count" id="count-5050">2</span>
                     </button>
                     <button id="lifeline-coffee" class="lifeline-btn" type="button" title="Serve Espresso: Calm customer &amp; +10s (G)">
-                        <span>☕ Espresso +10s</span>
+                        <span>☕ Espresso <kbd class="ll-key">G</kbd></span>
                         <span class="ll-count" id="count-coffee">2</span>
                     </button>
                     <button id="lifeline-skip" class="lifeline-btn" type="button" title="Skip challenge (S)">
-                        <span>⏭️ Skip</span>
+                        <span>⏭️ Skip <kbd class="ll-key">S</kbd></span>
                         <span class="ll-count" id="count-skip">2</span>
                     </button>
                 </div>
@@ -228,11 +231,31 @@
     </div>
 
     <!-- ===== START / MODE SELECTION OVERLAY ===== -->
-    <div class="overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="overlay start-overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
         <div class="overlay-card start-card">
-            <div class="overlay-icon">🎟️</div>
+            <div class="emblem-wrap" aria-hidden="true">
+                <svg class="ticket-emblem" viewBox="0 0 88 54" fill="none">
+                    <defs>
+                        <linearGradient id="ticketGrad" x1="0" y1="0" x2="88" y2="54" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fde68a"/>
+                            <stop offset="50%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M8 6h72a4 4 0 014 4v11a6 6 0 000 12v11a4 4 0 01-4 4H8a4 4 0 01-4-4V33a6 6 0 000-12V10a4 4 0 014-4z" fill="url(#ticketGrad)"/>
+                    <path d="M27 8v38M61 8v38" stroke="#78350f" stroke-width="1.6" stroke-dasharray="3.5 3.5" stroke-opacity="0.55"/>
+                    <circle cx="44" cy="27" r="9.5" fill="#78350f" fill-opacity="0.16" stroke="#78350f" stroke-width="1.6"/>
+                    <path d="M44 21.5l1.7 3.4 3.8.5-2.7 2.7.6 3.8L44 30.1l-3.4 1.8.6-3.8-2.7-2.7 3.8-.5z" fill="#78350f"/>
+                </svg>
+            </div>
+
+            <div class="career-pill" id="career-pill">
+                <span id="career-rank-icon">🎖️</span>
+                <span id="career-rank-text">Trainee Clerk • 0 Lifetime Served</span>
+            </div>
+
             <h2 id="start-title">Ticket Counter: Live Hall</h2>
-            <p class="overlay-subtitle">Manage a living ticket counter! Watch realistic patrons walk in, check their watches, and react at the counter while you solve interactive DSA challenges &amp; live queue/stack traces.</p>
+            <p class="overlay-subtitle">Serve real-time animated customers by solving interactive DSA traces, code snippets &amp; queue challenges before patience runs out.</p>
 
             <div class="setup-group">
                 <span class="setup-label">Game Mode</span>
@@ -245,6 +268,16 @@
                         <strong>🎯 Classic Shift</strong>
                         <small>Serve 5 customers to win</small>
                     </button>
+                </div>
+            </div>
+
+            <div class="setup-group">
+                <span class="setup-label">DSA Topic Focus</span>
+                <div class="topic-pills" id="topic-choices">
+                    <button type="button" class="topic-pill active" data-topic="all">🌐 All Syllabus</button>
+                    <button type="button" class="topic-pill" data-topic="linear">📚 Queues, Stacks &amp; Lists</button>
+                    <button type="button" class="topic-pill" data-topic="nonlinear">🌲 Trees &amp; Graphs</button>
+                    <button type="button" class="topic-pill" data-topic="algo">⚡ Sorting, Search &amp; Hash</button>
                 </div>
             </div>
 
@@ -274,7 +307,7 @@
                 <span><kbd>Space</kbd> Pause</span>
             </div>
 
-            <button class="btn-restart btn-start" id="btn-start-game" type="button">Open Ticket Hall</button>
+            <button class="btn-restart btn-start btn-shimmer" id="btn-start-game" type="button">Open Ticket Hall →</button>
         </div>
     </div>
 

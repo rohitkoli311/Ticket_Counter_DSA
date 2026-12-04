@@ -14,6 +14,7 @@ const CONFIG = {
     ANSWER_DELAY_CORRECT: 1300,
     ANSWER_DELAY_WRONG: 1750,
     STORAGE_KEY: 'ticket_counter_dsa_best_v2',
+    LIFETIME_KEY: 'ticket_counter_dsa_lifetime_v1',
 };
 
 // ===== MULTI-FORMAT DSA SYLLABUS CHALLENGE BANK =====
@@ -368,6 +369,15 @@ const SoundEngine = (() => {
             tone(587.33, 0.1, 'sine', 0.11, 0);
             tone(880.0, 0.16, 'sine', 0.12, 0.08);
         },
+        playEspresso() {
+            tone(440, 0.09, 'sine', 0.1, 0);
+            tone(554.37, 0.1, 'sine', 0.1, 0.07);
+            tone(659.25, 0.16, 'triangle', 0.12, 0.14);
+        },
+        playCashRegister() {
+            tone(1567.98, 0.12, 'triangle', 0.11, 0);
+            tone(2093.0, 0.3, 'sine', 0.12, 0.08);
+        },
         playWaveClear() {
             [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, 0.22, 'triangle', 0.13, idx * 0.09));
         },
@@ -406,10 +416,12 @@ let shuffledChallenges = [];
 
 let gameState = {
     mode: 'endless',
+    topic: 'all',
     difficulty: 'normal',
     started: false,
     score: 0,
     highScore: Number(localStorage.getItem(CONFIG.STORAGE_KEY) || 0),
+    lifetimeServed: Number(localStorage.getItem(CONFIG.LIFETIME_KEY) || 0),
     ticketsSold: 0,
     wave: 1,
     lives: 3,
@@ -433,11 +445,35 @@ let gameState = {
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function shuffleChallenges() {
-    shuffledChallenges = [...ALL_CHALLENGES];
+    const topicCats = {
+        linear: ['QUEUES & STACKS', 'LINKED LISTS'],
+        nonlinear: ['TREES & BST', 'GRAPHS'],
+        algo: ['SORTING', 'ARRAYS & SEARCHING', 'HASHING & COMPLEXITY'],
+    };
+    const allowed = topicCats[gameState.topic];
+    shuffledChallenges = allowed
+        ? ALL_CHALLENGES.filter(c => allowed.includes(c.cat))
+        : [...ALL_CHALLENGES];
     for (let i = shuffledChallenges.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffledChallenges[i], shuffledChallenges[j]] = [shuffledChallenges[j], shuffledChallenges[i]];
     }
+}
+
+function getCareerRank(total) {
+    if (total >= 70) return { icon: '👑', title: 'DSA Grandmaster' };
+    if (total >= 35) return { icon: '🏛️', title: 'Queue Architect' };
+    if (total >= 15) return { icon: '⚡', title: 'Senior Dispatcher' };
+    if (total >= 5)  return { icon: '🎟️', title: 'Junior Cashier' };
+    return { icon: '🎖️', title: 'Trainee Clerk' };
+}
+
+function updateCareerRankUI() {
+    const rank = getCareerRank(gameState.lifetimeServed);
+    const iconEl = document.getElementById('career-rank-icon');
+    const textEl = document.getElementById('career-rank-text');
+    if (iconEl) iconEl.textContent = rank.icon;
+    if (textEl) textEl.textContent = `${rank.title} • ${gameState.lifetimeServed} Lifetime Served`;
 }
 
 function generateAppearance(id) {
@@ -445,6 +481,7 @@ function generateAppearance(id) {
     return {
         id,
         isVip,
+        hasBag: !isVip && Math.random() < 0.45,
         name: CUSTOMER_NAMES[(id - 1) % CUSTOMER_NAMES.length],
         hairColor: pick(HAIR_COLORS),
         hairStyle: pick(HAIR_STYLES),
@@ -837,6 +874,12 @@ function updateComboDisplay() {
     comboEl.style.color = isFever ? '#fbbf24' : '';
     comboEl.style.textShadow = isFever ? '0 0 12px rgba(251,191,36,0.55)' : '';
 
+    const meterFill = document.getElementById('fever-meter-fill');
+    if (meterFill) {
+        const pct = Math.min(100, (gameState.combo / CONFIG.COMBO_THRESHOLD) * 100);
+        meterFill.style.width = `${pct}%`;
+    }
+
     document.getElementById('fever-badge').classList.toggle('hidden', !isFever);
     if (hallScene) hallScene.setFever(isFever);
 
@@ -906,7 +949,8 @@ function useCoffee() {
         updateCurrentCustomer();
     }
 
-    SoundEngine.playPowerup();
+    SoundEngine.playEspresso();
+    if (hallScene) hallScene.giveActiveCoffee();
     updateLifelinesUI();
     showToast("☕ Espresso served! +10s & customer calmed!", 'success', '☕');
 }
@@ -1103,8 +1147,13 @@ function handleChallengeOutcome(isCorrect, anchorEl, ch) {
         showCombo(gameState.combo);
 
         SoundEngine.playCorrect(gameState.combo);
+        const activeApp = getAppearance(getActiveCustomerId());
+        if (activeApp.isVip) SoundEngine.playCashRegister();
+
         addScore(100 + gameState.timeLeft * 4, anchorEl);
         gameState.ticketsSold++;
+        gameState.lifetimeServed++;
+        localStorage.setItem(CONFIG.LIFETIME_KEY, String(gameState.lifetimeServed));
         document.getElementById('sold').textContent = gameState.ticketsSold;
 
         Module.ccall("serveCustomer", "number", [], []);
@@ -1281,6 +1330,7 @@ function openModeMenu() {
     clearInterval(gameState.timerInterval);
     gameState.started = false;
     gameState.isPaused = false;
+    updateCareerRankUI();
     document.getElementById('pause-overlay').classList.add('hidden');
     document.getElementById('game-over-overlay').classList.add('hidden');
     document.getElementById('start-overlay').classList.remove('hidden');
@@ -1293,6 +1343,14 @@ document.getElementById('mode-choices').addEventListener('click', (e) => {
     document.querySelectorAll('#mode-choices .choice-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     gameState.mode = btn.dataset.mode;
+});
+
+document.getElementById('topic-choices').addEventListener('click', (e) => {
+    const btn = e.target.closest('.topic-pill');
+    if (!btn) return;
+    document.querySelectorAll('#topic-choices .topic-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    gameState.topic = btn.dataset.topic;
 });
 
 document.getElementById('diff-choices').addEventListener('click', (e) => {
@@ -1371,6 +1429,7 @@ document.addEventListener('keydown', (e) => {
 
 // ===== INIT SCENE & WASM =====
 window.addEventListener('DOMContentLoaded', () => {
+    updateCareerRankUI();
     const canvas = document.getElementById('hall-canvas');
     if (canvas && typeof TicketHallScene === 'function') {
         hallScene = new TicketHallScene(
@@ -1397,6 +1456,7 @@ var Module = {
         for (let i = 1; i <= 5; i++) getAppearance(i);
 
         document.getElementById('high-score').textContent = gameState.highScore;
+        updateCareerRankUI();
         updateLivesDisplay();
         syncVisualQueue(true);
         updateCurrentCustomer();
