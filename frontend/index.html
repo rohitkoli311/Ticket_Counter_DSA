@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket Counter — Interactive DSA Challenge</title>
+    <title>Ticket Counter — Realistic Animated DSA Game</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
@@ -11,36 +11,24 @@
 </head>
 <body>
 
-    <!-- Ambient background & effects -->
-    <canvas id="particles" aria-hidden="true"></canvas>
     <canvas id="confetti" aria-hidden="true"></canvas>
-
-    <!-- Toast notifications -->
     <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- Floating combo & score popups -->
     <div id="combo-popup" class="combo-popup hidden" aria-hidden="true"></div>
     <div id="floating-score-layer" class="floating-score-layer" aria-hidden="true"></div>
 
-    <!-- ===== GAME WRAPPER ===== -->
     <div class="game-wrapper">
 
         <!-- HEADER -->
         <header class="game-header">
             <div class="header-left">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" fill="none">
-                        <rect x="4" y="12" width="40" height="24" rx="5" stroke="#fbbf24" stroke-width="2.5"/>
-                        <path d="M16 12v24M32 12v24" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3"/>
-                        <circle cx="24" cy="24" r="4.5" fill="#fbbf24"/>
-                    </svg>
-                </div>
+                <div class="logo-icon" aria-hidden="true">🎟️</div>
                 <div>
                     <div class="title-row">
                         <h1>Ticket Counter</h1>
-                        <span class="mode-badge" id="mode-badge">ENDLESS RUSH</span>
+                        <span class="mode-badge" id="mode-badge">ENDLESS • NORMAL</span>
+                        <span class="fever-badge hidden" id="fever-badge">🔥 FEVER 2x</span>
                     </div>
-                    <p class="tagline">Serve the FIFO queue by solving DSA challenges before customers lose patience.</p>
+                    <p class="tagline">Serve real-time animated customers by solving interactive DSA challenges &amp; live queue traces.</p>
                 </div>
             </div>
 
@@ -125,206 +113,137 @@
             </div>
         </section>
 
-        <!-- ===== MAIN GAME AREA ===== -->
+        <!-- ===== MAIN STAGE ===== -->
         <main class="game-body">
 
-            <!-- LEFT: VISUAL TICKET BOOTH + FIFO QUEUE -->
-            <section class="scene-panel" aria-label="Ticket Counter Scene">
+            <!-- LEFT: 60FPS REALISTIC TICKET HALL + LIVE FIFO MEMORY -->
+            <section class="scene-panel" aria-label="Live Ticket Hall">
                 <div class="panel-header-row">
-                    <h2 class="panel-title"><span class="title-dot"></span> Ticket Booth</h2>
-                    <button id="btn-bell" class="bell-btn" type="button" title="Ring Counter Bell">
-                        🔔 <span>Ring Bell</span>
-                    </button>
+                    <h2 class="panel-title"><span class="title-dot"></span> Live Ticket Hall</h2>
+                    <div class="hall-actions">
+                        <span class="hint-chip">Click any person or the desk bell</span>
+                        <button id="btn-bell" class="bell-btn" type="button">🔔 Ring Bell</button>
+                    </div>
                 </div>
 
-                <!-- The animated counter scene -->
-                <div class="counter-scene" id="counter-scene">
-                    <div class="booth-spotlight" aria-hidden="true"></div>
-                    <div class="booth-window-frame" aria-hidden="true"></div>
-
-                    <!-- Counter desk -->
-                    <div class="counter-desk">
-                        <div class="led-board">
-                            <span class="desk-sign">NOW SERVING</span>
-                            <span class="desk-number" id="desk-number">#01</span>
-                        </div>
-
-                        <div class="clerk-avatar" id="clerk">
-                            <div class="person clerk-person" id="clerk-person">
-                                <div class="person-head clerk-head">
-                                    <div class="hair hair-short clerk-hair"></div>
-                                    <div class="face">
-                                        <div class="brows">
-                                            <div class="brow left-brow"></div>
-                                            <div class="brow right-brow"></div>
-                                        </div>
-                                        <div class="eye left-eye"></div>
-                                        <div class="eye right-eye"></div>
-                                        <div class="mouth clerk-mouth"></div>
-                                    </div>
-                                </div>
-                                <div class="person-body clerk-body">
-                                    <div class="arm left-arm"></div>
-                                    <div class="arm right-arm"></div>
-                                    <div class="name-tag">YOU</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="desk-surface">
-                            <div class="ticket-printer" title="Ticket Dispenser">
-                                <div class="printer-slot"></div>
-                            </div>
-                            <div class="desk-bell-prop" id="desk-bell-prop" aria-hidden="true"></div>
-                        </div>
-                    </div>
-
-                    <!-- Flying stamped ticket animation -->
-                    <div class="flying-ticket hidden" id="flying-ticket" aria-hidden="true">
-                        <span>🎟️ VIP PASS</span>
-                    </div>
-
-                    <!-- Rope barrier -->
-                    <div class="rope-barrier" aria-hidden="true">
-                        <div class="rope-post"></div>
-                        <div class="rope-line"></div>
-                        <div class="rope-post"></div>
-                        <div class="rope-line"></div>
-                        <div class="rope-post"></div>
-                    </div>
-
-                    <!-- Customer queue (populated by JS) -->
-                    <div class="customer-queue" id="customer-queue"></div>
-
-                    <!-- Floor -->
-                    <div class="floor-tiles" aria-hidden="true"></div>
+                <!-- 60FPS Canvas Stage -->
+                <div class="canvas-stage" id="canvas-stage">
+                    <canvas id="hall-canvas"></canvas>
                 </div>
 
-                <!-- Live FIFO Queue Structure Visualizer -->
-                <div class="fifo-visualizer" aria-label="Live FIFO Queue Data Structure">
+                <!-- Active Customer HUD Bar -->
+                <div class="active-customer-strip">
+                    <div class="customer-meta-left">
+                        <div class="customer-name-row">
+                            <span class="customer-avatar-pill" id="anger-emoji">😊</span>
+                            <h3 id="customer-name">Aarav</h3>
+                            <span class="vip-tag hidden" id="vip-tag">👑 VIP 2x</span>
+                        </div>
+                        <p class="speech-line" id="speech-text">"One express ticket please!"</p>
+                    </div>
+                    <div class="patience-box">
+                        <div class="anger-label">
+                            <span>Patience</span>
+                            <span class="anger-value" id="anger-value">100%</span>
+                        </div>
+                        <div class="anger-track">
+                            <div class="anger-fill" id="anger-fill"></div>
+                        </div>
+                        <span class="customer-reward" id="customer-reward">Reward: +100 base</span>
+                    </div>
+                </div>
+
+                <!-- Live C/WASM FIFO Queue Visualizer -->
+                <div class="fifo-visualizer" aria-label="C/WASM FIFO Queue State">
                     <div class="fifo-header">
-                        <span class="fifo-title">C/WASM FIFO Queue State</span>
+                        <span class="fifo-title">C/WASM Circular Queue Memory</span>
                         <span class="fifo-op" id="fifo-op">READY</span>
                     </div>
                     <div class="fifo-track" id="fifo-track"></div>
                 </div>
-
-                <!-- Current customer info -->
-                <div class="current-customer-info" id="current-customer-card">
-                    <div class="customer-portrait" id="current-portrait">
-                        <div class="mood-effects" id="mood-effects" aria-hidden="true"></div>
-                        <div class="person customer-person" id="current-customer-visual">
-                            <div class="person-head">
-                                <div class="hair" id="current-hair"></div>
-                                <div class="accessory" id="current-accessory"></div>
-                                <div class="face">
-                                    <div class="brows">
-                                        <div class="brow left-brow"></div>
-                                        <div class="brow right-brow"></div>
-                                    </div>
-                                    <div class="eye left-eye"></div>
-                                    <div class="eye right-eye"></div>
-                                    <div class="mouth" id="current-mouth"></div>
-                                </div>
-                            </div>
-                            <div class="person-body" id="current-body">
-                                <div class="arm left-arm"></div>
-                                <div class="arm right-arm"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="customer-details">
-                        <div class="customer-name-row">
-                            <h3 id="customer-name">Customer #1</h3>
-                            <span class="vip-tag hidden" id="vip-tag">👑 VIP x2</span>
-                        </div>
-                        <div class="speech-bubble" id="speech-bubble">
-                            <span id="speech-text">Hi! I need a ticket please!</span>
-                        </div>
-                        <div class="anger-meter">
-                            <div class="anger-label">
-                                <span>Customer Patience</span>
-                                <span id="anger-emoji">😊</span>
-                            </div>
-                            <div class="anger-track">
-                                <div class="anger-fill" id="anger-fill"></div>
-                            </div>
-                            <div class="anger-meta">
-                                <span class="anger-value" id="anger-value">100%</span>
-                                <span class="customer-reward" id="customer-reward">Reward: +100 pts</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </section>
 
-            <!-- RIGHT: QUESTION PANEL & INTERACTIVE LIFELINES -->
-            <section class="question-panel" aria-label="DSA Challenge">
+            <!-- RIGHT: MULTI-FORMAT INTERACTIVE DSA CONSOLE -->
+            <section class="question-panel" aria-label="DSA Challenge Console">
                 <div class="panel-header-row">
-                    <h2 class="panel-title"><span class="title-dot blue"></span> DSA Challenge</h2>
-                    <span class="topic-badge" id="topic-badge">QUEUES &amp; STACKS</span>
+                    <h2 class="panel-title"><span class="title-dot blue"></span> DSA Console</h2>
+                    <div class="badge-group">
+                        <span class="type-badge" id="type-badge">CONCEPT</span>
+                        <span class="topic-badge" id="topic-badge">QUEUES &amp; STACKS</span>
+                    </div>
                 </div>
 
                 <!-- Interactive Lifelines -->
                 <div class="lifelines-bar" aria-label="Power-ups">
                     <button id="lifeline-5050" class="lifeline-btn" type="button" title="Eliminate 2 wrong options (H)">
-                        <span class="ll-icon">✂️</span>
-                        <span class="ll-name">50 / 50</span>
+                        <span>✂️ 50 / 50</span>
                         <span class="ll-count" id="count-5050">2</span>
                     </button>
-                    <button id="lifeline-coffee" class="lifeline-btn" type="button" title="Calm customer & add +10s (G)">
-                        <span class="ll-icon">☕</span>
-                        <span class="ll-name">Calm +10s</span>
+                    <button id="lifeline-coffee" class="lifeline-btn" type="button" title="Serve Espresso: Calm customer &amp; +10s (G)">
+                        <span>☕ Espresso +10s</span>
                         <span class="ll-count" id="count-coffee">2</span>
                     </button>
-                    <button id="lifeline-skip" class="lifeline-btn" type="button" title="Skip to another question (S)">
-                        <span class="ll-icon">⏭️</span>
-                        <span class="ll-name">Skip</span>
+                    <button id="lifeline-skip" class="lifeline-btn" type="button" title="Skip challenge (S)">
+                        <span>⏭️ Skip</span>
                         <span class="ll-count" id="count-skip">2</span>
                     </button>
                 </div>
 
+                <!-- Question + Optional Code Block -->
                 <div class="question-card" id="question-card">
                     <div class="question-number" id="question-number">Q1</div>
-                    <p class="question-text" id="question">Loading question...</p>
+                    <p class="question-text" id="question">Loading challenge...</p>
+                    <pre class="code-snippet hidden" id="code-snippet"><code></code></pre>
                 </div>
 
+                <!-- Mode A: 4-Option Grid (MCQ & Code Trace) -->
                 <div class="options-grid" id="options"></div>
 
-                <!-- Educational explanation banner after answering -->
+                <!-- Mode B: Interactive Sequence Builder (Click Tiles in Exact DSA Order) -->
+                <div class="sequence-builder hidden" id="sequence-builder">
+                    <div class="seq-section-label">Your Output Sequence (click tiles below in order):</div>
+                    <div class="seq-tray" id="seq-tray">
+                        <span class="seq-placeholder">Click elements in order...</span>
+                    </div>
+                    <div class="seq-pool" id="seq-pool"></div>
+                    <div class="seq-actions">
+                        <button type="button" class="btn-secondary seq-clear" id="btn-seq-clear">↺ Clear</button>
+                        <button type="button" class="btn-restart seq-submit" id="btn-seq-submit" disabled>Submit Sequence</button>
+                    </div>
+                </div>
+
+                <!-- DSA Insight Banner -->
                 <div class="explanation-box hidden" id="explanation-box" aria-live="polite">
                     <span class="exp-badge">💡 DSA INSIGHT</span>
                     <p id="explanation-text"></p>
                 </div>
 
                 <div class="question-footer">
-                    <span id="status" class="status-text">Connecting to game engine...</span>
-                    <span id="q-progress" class="q-progress">Keys: 1-4 / A-D</span>
+                    <span id="status" class="status-text">Connecting to C/WASM engine...</span>
+                    <span id="q-progress" class="q-progress">Keys: 1-4 / A-D • H / G / S</span>
                 </div>
             </section>
 
-        </main><!-- /game-body -->
-
-    </div><!-- /game-wrapper -->
+        </main>
+    </div>
 
     <!-- ===== START / MODE SELECTION OVERLAY ===== -->
     <div class="overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
         <div class="overlay-card start-card">
             <div class="overlay-icon">🎟️</div>
-            <h2 id="start-title">Ticket Counter: DSA Rush</h2>
-            <p class="overlay-subtitle">Manage a live C/WASM FIFO customer queue. Answer DSA questions quickly to build streaks and keep customers smiling!</p>
+            <h2 id="start-title">Ticket Counter: Live Hall</h2>
+            <p class="overlay-subtitle">Manage a living ticket counter! Watch realistic patrons walk in, check their watches, and react at the counter while you solve interactive DSA challenges &amp; live queue/stack traces.</p>
 
             <div class="setup-group">
                 <span class="setup-label">Game Mode</span>
                 <div class="choice-row" id="mode-choices">
                     <button type="button" class="choice-btn active" data-mode="endless">
                         <strong>⚡ Endless Rush</strong>
-                        <small>Multi-wave shift + refills</small>
+                        <small>Multi-wave shift + VIPs + fever mode</small>
                     </button>
                     <button type="button" class="choice-btn" data-mode="classic">
                         <strong>🎯 Classic Shift</strong>
-                        <small>Clear 5 customers to win</small>
+                        <small>Serve 5 customers to win</small>
                     </button>
                 </div>
             </div>
@@ -334,27 +253,28 @@
                 <div class="choice-row three-col" id="diff-choices">
                     <button type="button" class="choice-btn" data-diff="chill">
                         <strong>☕ Chill</strong>
-                        <small>40s / question</small>
+                        <small>40s / challenge</small>
                     </button>
                     <button type="button" class="choice-btn active" data-diff="normal">
                         <strong>🚀 Normal</strong>
-                        <small>25s / question</small>
+                        <small>25s / challenge</small>
                     </button>
                     <button type="button" class="choice-btn" data-diff="speed">
                         <strong>🔥 Rush</strong>
-                        <small>15s / question</small>
+                        <small>15s / challenge</small>
                     </button>
                 </div>
             </div>
 
             <div class="controls-hint">
-                <span>Shortcuts: <kbd>1</kbd>-<kbd>4</kbd> Answer</span>
+                <span><kbd>1</kbd>-<kbd>4</kbd> Answer</span>
                 <span><kbd>H</kbd> 50/50</span>
-                <span><kbd>G</kbd> Coffee</span>
+                <span><kbd>G</kbd> Espresso</span>
+                <span><kbd>S</kbd> Skip</span>
                 <span><kbd>Space</kbd> Pause</span>
             </div>
 
-            <button class="btn-restart btn-start" id="btn-start-game" type="button">Open Ticket Booth</button>
+            <button class="btn-restart btn-start" id="btn-start-game" type="button">Open Ticket Hall</button>
         </div>
     </div>
 
@@ -363,7 +283,7 @@
         <div class="overlay-card">
             <div class="overlay-icon">⏸️</div>
             <h2 id="pause-title">Shift Paused</h2>
-            <p class="overlay-subtitle">Customers are politely waiting in the queue.</p>
+            <p class="overlay-subtitle">Customers are waiting patiently in the hall.</p>
             <div class="overlay-actions">
                 <button class="btn-restart" id="btn-resume" type="button">Resume Shift</button>
                 <button class="btn-secondary" id="btn-pause-menu" type="button">Change Mode</button>
@@ -375,7 +295,7 @@
     <div class="overlay hidden" id="game-over-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
         <div class="overlay-card">
             <div class="overlay-icon" id="overlay-icon">💀</div>
-            <h2 id="overlay-title">Game Over</h2>
+            <h2 id="overlay-title">Shift Over</h2>
             <p class="overlay-subtitle" id="overlay-message">The customer lost their patience!</p>
             <div class="new-record-badge hidden" id="new-record-badge">✨ NEW HIGH SCORE!</div>
             <div class="overlay-stats">
@@ -392,6 +312,7 @@
     </div>
 
     <!-- SCRIPTS -->
+    <script src="scene.js"></script>
     <script src="script.js"></script>
     <script src="../c_engine/game.js"></script>
 

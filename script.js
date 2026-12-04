@@ -1,8 +1,7 @@
 /* =====================================================
-   TICKET COUNTER — INTERACTIVE & POLISHED GAME ENGINE
+   TICKET COUNTER — INTERACTIVE 60FPS GAME ENGINE
    ===================================================== */
 
-// ===== CONFIGURATION =====
 const DIFFICULTIES = {
     chill:  { time: 40, angerWrong: 20, angerTimeout: 25, label: 'CHILL' },
     normal: { time: 25, angerWrong: 34, angerTimeout: 35, label: 'NORMAL' },
@@ -12,373 +11,305 @@ const DIFFICULTIES = {
 const CONFIG = {
     COMBO_THRESHOLD: 3,
     TOAST_DURATION: 2600,
-    ANSWER_DELAY_CORRECT: 1350,
+    ANSWER_DELAY_CORRECT: 1300,
     ANSWER_DELAY_WRONG: 1750,
-    MAX_PARTICLES: 55,
-    STORAGE_KEY: 'ticket_counter_dsa_best_v1',
+    STORAGE_KEY: 'ticket_counter_dsa_best_v2',
 };
 
-// ===== COMPREHENSIVE DSA SYLLABUS QUESTION BANK =====
-const ALL_QUESTIONS = [
-    // QUEUES & STACKS
+// ===== MULTI-FORMAT DSA SYLLABUS CHALLENGE BANK =====
+// type: 'mcq' | 'code' | 'sequence'
+const ALL_CHALLENGES = [
+    // --- INTERACTIVE SEQUENCE TRACE CHALLENGES ---
     {
-        cat: "QUEUES & STACKS",
-        q: "Which data structure follows the FIFO (First-In, First-Out) principle?",
-        o: ["Stack", "Queue", "Tree", "Graph"],
-        a: 1,
-        exp: "A Queue serves elements in the exact order they arrive (First-In, First-Out)—just like this ticket counter!"
+        type: 'sequence',
+        cat: 'QUEUES & STACKS',
+        q: 'Trace the FIFO Queue operations below. Click the elements remaining in the Queue from FRONT to REAR:',
+        code: 'enqueue(10); enqueue(25);\ndequeue();   enqueue(40);\nenqueue(55); dequeue();',
+        pool: ['10', '25', '40', '55'],
+        answerSeq: ['40', '55'],
+        exp: '10 is dequeued first, then 25 is dequeued next, leaving [40, 55] from FRONT to REAR.'
     },
     {
-        cat: "QUEUES & STACKS",
-        q: "Which data structure follows the LIFO (Last-In, First-Out) principle?",
-        o: ["Queue", "Array", "Stack", "Linked List"],
-        a: 2,
-        exp: "A Stack pushes and pops from the same top end, making the most recently added item leave first (LIFO)."
+        type: 'sequence',
+        cat: 'QUEUES & STACKS',
+        q: 'Trace the Stack operations below. Click the elements in the EXACT order they get POPPED:',
+        code: 'push("A"); push("B");\nprint(pop());\npush("C"); push("D");\nprint(pop()); print(pop()); print(pop());',
+        pool: ['A', 'B', 'C', 'D'],
+        answerSeq: ['B', 'D', 'C', 'A'],
+        exp: 'LIFO always pops the top item: B pops first, then D, then C, and finally A at the bottom.'
     },
     {
-        cat: "QUEUES & STACKS",
-        q: "In a circular queue of size N, what is the condition for the queue being full?",
-        o: ["rear == front", "(rear + 1) % N == front", "rear == N - 1", "front == 0"],
-        a: 1,
-        exp: "Using modulo wrap-around, a circular queue is full when advancing rear by 1 reaches front: (rear + 1) % N == front."
+        type: 'sequence',
+        cat: 'TREES & BST',
+        q: 'Click the Inorder Traversal (Left → Root → Right) of this Binary Search Tree:',
+        code: '      [ 15 ]\n     /      \\\n  [ 8 ]    [ 22 ]\n  /   \\\n[ 4 ] [ 11 ]',
+        pool: ['4', '8', '11', '15', '22'],
+        answerSeq: ['4', '8', '11', '15', '22'],
+        exp: 'Inorder traversal on any valid BST always visits keys in ascending sorted order: 4 → 8 → 11 → 15 → 22.'
     },
     {
-        cat: "QUEUES & STACKS",
-        q: "What is the time complexity of Enqueue and Dequeue in an optimal queue implementation?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
-        a: 0,
-        exp: "Maintaining front and rear pointers (in a circular array or linked list) makes both Enqueue and Dequeue O(1)."
+        type: 'sequence',
+        cat: 'TREES & BST',
+        q: 'Click the Preorder Traversal (Root → Left → Right) of this Binary Tree:',
+        code: '      [ 10 ]\n     /      \\\n  [ 5 ]    [ 20 ]\n  /   \\\n[ 2 ] [ 7 ]',
+        pool: ['2', '5', '7', '10', '20'],
+        answerSeq: ['10', '5', '2', '7', '20'],
+        exp: 'Preorder visits the Root first (10), then recursively traverses Left (5 → 2 → 7), then Right (20).'
     },
     {
-        cat: "QUEUES & STACKS",
-        q: "Which data structure is primarily used to evaluate Postfix (Reverse Polish) expressions?",
-        o: ["Queue", "Stack", "Binary Tree", "Hash Table"],
-        a: 1,
-        exp: "Operands are pushed onto a Stack; whenever an operator is scanned, the top two operands are popped and evaluated."
+        type: 'sequence',
+        cat: 'GRAPHS',
+        q: 'Starting BFS (Queue) from node A (visiting neighbors alphabetically), click the visit order:',
+        code: 'Edges:\nA — B, C\nB — D\nC — E',
+        pool: ['A', 'B', 'C', 'D', 'E'],
+        answerSeq: ['A', 'B', 'C', 'D', 'E'],
+        exp: 'BFS explores level by level using a Queue: A (level 0), then B and C (level 1), then D and E (level 2).'
     },
     {
-        cat: "QUEUES & STACKS",
-        q: "Which graph traversal algorithm naturally uses a Queue data structure?",
-        o: ["Depth First Search (DFS)", "Breadth First Search (BFS)", "Kruskal's Algorithm", "Floyd-Warshall"],
-        a: 1,
-        exp: "BFS explores neighbors level-by-level by enqueuing newly discovered vertices into a FIFO Queue."
-    },
-    {
-        cat: "QUEUES & STACKS",
-        q: "What condition occurs when attempting to remove an element from an empty queue?",
-        o: ["Overflow", "Underflow", "Segmentation Fault", "Memory Leak"],
-        a: 1,
-        exp: "Removing from an empty stack or queue triggers Underflow; inserting into a full fixed-size structure causes Overflow."
-    },
-    {
-        cat: "QUEUES & STACKS",
-        q: "What is a Deque (Double-Ended Queue)?",
-        o: ["Queue with double memory", "Queue where insertion and deletion occur at both ends", "Queue using two stacks", "Circular queue"],
-        a: 1,
-        exp: "A Deque supports O(1) insertions and deletions at both the front and the rear."
-    },
-    {
-        cat: "QUEUES & STACKS",
-        q: "Which data structure is most suitable for implementing Undo/Redo operations in an editor?",
-        o: ["Queue", "Stack", "Binary Search Tree", "Heap"],
-        a: 1,
-        exp: "Undo/Redo tracks the most recent actions first, which maps cleanly to two Stacks."
-    },
-    {
-        cat: "QUEUES & STACKS",
-        q: "What data structure is used by the OS/runtime to manage function calls and recursion?",
-        o: ["Call Stack", "Job Queue", "Priority Queue", "Heap"],
-        a: 0,
-        exp: "Each active function call pushes a stack frame onto the Call Stack and pops it when returning."
-    },
-    {
-        cat: "QUEUES & STACKS",
-        q: "How can a Priority Queue be most efficiently implemented?",
-        o: ["Unsorted Array", "Sorted Linked List", "Binary Heap", "Stack"],
-        a: 2,
-        exp: "A Binary Heap supports O(log n) insertion and extract-max/min, plus O(1) peek."
+        type: 'sequence',
+        cat: 'SORTING',
+        q: 'Selection Sort places the smallest element at the front each pass. Click the array state after PASS 2:',
+        code: 'Initial: [ 29, 10, 14, 37 ]\nPass 1 swaps 29 and 10 -> [ 10, 29, 14, 37 ]',
+        pool: ['10', '14', '29', '37'],
+        answerSeq: ['10', '14', '29', '37'],
+        exp: 'In Pass 2, the minimum of [29, 14, 37] is 14, which swaps with 29 → [10, 14, 29, 37].'
     },
 
-    // LINKED LISTS
+    // --- CODE TRACE CHALLENGES ---
     {
-        cat: "LINKED LISTS",
-        q: "Which data structure uses nodes containing data and pointers to the next node?",
-        o: ["Array", "Linked List", "Stack", "Heap"],
+        type: 'code',
+        cat: 'HASHING & COMPLEXITY',
+        q: 'What is the time complexity of this loop?',
+        code: 'for (int i = 1; i < n; i = i * 2) {\n    sum += arr[i];\n}',
+        o: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
         a: 1,
-        exp: "Linked Lists store elements in non-contiguous nodes connected by pointer references."
+        exp: 'Doubling i each iteration reaches n in log₂(n) steps → O(log n).'
     },
     {
-        cat: "LINKED LISTS",
-        q: "What is the time complexity to insert a new node at the beginning of a Singly Linked List?",
-        o: ["O(1)", "O(n)", "O(log n)", "O(n log n)"],
-        a: 0,
-        exp: "Pointing the new node to head and updating head takes constant O(1) time regardless of list length."
+        type: 'code',
+        cat: 'QUEUES & STACKS',
+        q: 'In this circular queue snippet, what does the expression compute?',
+        code: 'if ((rear + 1) % MAX_CUSTOMERS == front)\n    return 0;',
+        o: ['Queue is empty', 'Queue is full (Overflow)', 'Queue has 1 item', 'Reset front pointer'],
+        a: 1,
+        exp: 'When advancing rear modulo capacity collides with front, the circular buffer has no free slot left.'
     },
     {
-        cat: "LINKED LISTS",
-        q: "In a Doubly Linked List, each node contains how many link pointers?",
-        o: ["One (next)", "Two (previous and next)", "Three", "Zero"],
+        type: 'code',
+        cat: 'LINKED LISTS',
+        q: 'What does this C snippet perform on a Singly Linked List?',
+        code: 'Node* temp = head;\nhead = head->next;\nfree(temp);',
+        o: ['Insert at tail', 'Delete the first (head) node', 'Reverse the list', 'Find middle node'],
         a: 1,
-        exp: "Each Doubly Linked List node holds both prev and next pointers, enabling bidirectional traversal."
+        exp: 'Saving head, shifting head to head->next, and freeing temp deletes the front node in O(1) time.'
     },
     {
-        cat: "LINKED LISTS",
-        q: "In a Circular Singly Linked List, where does the last node's next pointer point?",
-        o: ["NULL", "Head node", "Previous node", "Middle node"],
+        type: 'code',
+        cat: 'ARRAYS & SEARCHING',
+        q: 'Why is mid computed this way in Binary Search?',
+        code: 'int mid = low + (high - low) / 2;',
+        o: ['Makes it O(1)', 'Prevents integer overflow', 'Works on unsorted arrays', 'Avoids recursion'],
         a: 1,
-        exp: "Instead of pointing to NULL, the tail node's next pointer wraps back to the head node."
+        exp: '(low + high) can overflow 32-bit int when both are large; low + (high - low)/2 stays safe.'
     },
     {
-        cat: "LINKED LISTS",
-        q: "Which algorithm detects a cycle/loop in a Linked List in O(1) extra space?",
-        o: ["Dijkstra's Algorithm", "Floyd's Tortoise & Hare", "Binary Search", "Kadane's Algorithm"],
-        a: 1,
-        exp: "Floyd's slow (1 step) and fast (2 steps) pointers are guaranteed to meet if a cycle exists."
-    },
-    {
-        cat: "LINKED LISTS",
-        q: "What is a primary disadvantage of a Linked List compared to an Array?",
-        o: ["Fixed size", "No O(1) random index access", "Cannot store numbers", "Slow head insertion"],
-        a: 1,
-        exp: "Accessing the k-th element in a Linked List requires traversing k nodes in O(n) time."
+        type: 'code',
+        cat: 'HASHING & COMPLEXITY',
+        q: 'What is the overall time complexity of this nested loop?',
+        code: 'for (int i = 0; i < n; i++)\n  for (int j = 0; j < n; j *= 2) { ... }',
+        o: ['O(n)', 'O(n²)', 'O(n log n)', 'Wait — infinite loop!'],
+        a: 3,
+        exp: 'Watch closely! j starts at 0, so j *= 2 stays 0 forever — an infinite loop bug!'
     },
 
-    // ARRAYS & SEARCHING
+    // --- CONCEPTUAL DSA CHALLENGES ---
     {
-        cat: "ARRAYS & SEARCHING",
-        q: "What is the time complexity to access an element by index in an Array?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        type: 'mcq',
+        cat: 'QUEUES & STACKS',
+        q: 'Which data structure follows the FIFO (First-In, First-Out) principle?',
+        o: ['Stack', 'Queue', 'Tree', 'Graph'],
+        a: 1,
+        exp: 'A Queue serves elements in arrival order (FIFO) — just like this ticket counter.'
+    },
+    {
+        type: 'mcq',
+        cat: 'QUEUES & STACKS',
+        q: 'Which data structure follows the LIFO (Last-In, First-Out) principle?',
+        o: ['Queue', 'Array', 'Stack', 'Linked List'],
+        a: 2,
+        exp: 'A Stack pushes and pops at the same top end (Last-In, First-Out).'
+    },
+    {
+        type: 'mcq',
+        cat: 'QUEUES & STACKS',
+        q: 'Which data structure is primarily used to evaluate Postfix (Reverse Polish) expressions?',
+        o: ['Queue', 'Stack', 'Binary Tree', 'Hash Table'],
+        a: 1,
+        exp: 'Operands are pushed onto a Stack; operators pop the top two operands and push the result.'
+    },
+    {
+        type: 'mcq',
+        cat: 'QUEUES & STACKS',
+        q: 'What is a Deque (Double-Ended Queue)?',
+        o: ['Queue with double memory', 'Insertion & deletion allowed at both ends', 'Queue using two heaps', 'Static array'],
+        a: 1,
+        exp: 'A Deque supports O(1) push and pop operations at both front and rear.'
+    },
+    {
+        type: 'mcq',
+        cat: 'QUEUES & STACKS',
+        q: 'How is a Priority Queue most efficiently implemented?',
+        o: ['Unsorted Array', 'Sorted Linked List', 'Binary Heap', 'Stack'],
+        a: 2,
+        exp: 'A Binary Heap provides O(log n) insertion and extract-max/min with O(1) peek.'
+    },
+    {
+        type: 'mcq',
+        cat: 'LINKED LISTS',
+        q: 'Which algorithm detects a cycle in a Linked List using O(1) extra space?',
+        o: ['Dijkstra’s Algorithm', 'Floyd’s Tortoise & Hare', 'Binary Search', 'Kadane’s Algorithm'],
+        a: 1,
+        exp: 'Slow (1 step) and fast (2 steps) pointers are guaranteed to collide if a cycle exists.'
+    },
+    {
+        type: 'mcq',
+        cat: 'LINKED LISTS',
+        q: 'What is the time complexity to insert a node at the head of a Singly Linked List?',
+        o: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
         a: 0,
-        exp: "Arrays live in contiguous memory, so address = base + index * size computes directly in O(1)."
+        exp: 'Updating newNode->next = head and head = newNode takes constant O(1) time.'
     },
     {
-        cat: "ARRAYS & SEARCHING",
-        q: "What is the prerequisite condition for applying Binary Search on an array?",
-        o: ["Array size must be even", "Array elements must be sorted", "All elements unique", "Dynamic allocation"],
+        type: 'mcq',
+        cat: 'LINKED LISTS',
+        q: 'What is a primary disadvantage of a Linked List compared to an Array?',
+        o: ['Fixed size', 'No O(1) random index access', 'Cannot store structs', 'Slow head deletion'],
         a: 1,
-        exp: "Binary Search discards half the search space only because elements are ordered."
+        exp: 'Finding the k-th node requires sequential traversal from head in O(n) time.'
     },
     {
-        cat: "ARRAYS & SEARCHING",
-        q: "What is the worst-case time complexity of Binary Search?",
-        o: ["O(1)", "O(n)", "O(log n)", "O(n log n)"],
+        type: 'mcq',
+        cat: 'ARRAYS & SEARCHING',
+        q: 'What is the prerequisite condition for applying Binary Search on an array?',
+        o: ['Even length', 'Elements must be sorted', 'Unique values only', 'Heap allocation'],
+        a: 1,
+        exp: 'Binary Search can discard half the array each step only because it is sorted.'
+    },
+    {
+        type: 'mcq',
+        cat: 'SORTING',
+        q: 'What is the average and worst-case time complexity of Merge Sort?',
+        o: ['O(n²)', 'O(n log n)', 'O(log n)', 'O(n)'],
+        a: 1,
+        exp: 'Merge Sort always halves the array (log n levels) and merges linearly (n) → O(n log n).'
+    },
+    {
+        type: 'mcq',
+        cat: 'SORTING',
+        q: 'What is the worst-case time complexity of Quick Sort?',
+        o: ['O(n log n)', 'O(n²)', 'O(n)', 'O(log n)'],
+        a: 1,
+        exp: 'Repeatedly picking an extreme pivot produces unbalanced partitions → O(n²).'
+    },
+    {
+        type: 'mcq',
+        cat: 'SORTING',
+        q: 'Which sorting algorithm performs near O(n) on an already almost-sorted array?',
+        o: ['Selection Sort', 'Insertion Sort', 'Heap Sort', 'Merge Sort'],
+        a: 1,
+        exp: 'Insertion Sort skips inner shifts whenever elements are already in order.'
+    },
+    {
+        type: 'mcq',
+        cat: 'SORTING',
+        q: 'Which of the following sorting algorithms is non-comparison based?',
+        o: ['Merge Sort', 'Quick Sort', 'Radix Sort', 'Heap Sort'],
         a: 2,
-        exp: "Each comparison halves the remaining elements, taking at most log₂(n) steps."
+        exp: 'Radix Sort distributes items digit-by-digit into buckets instead of comparing pairs.'
     },
     {
-        cat: "ARRAYS & SEARCHING",
-        q: "What is the worst-case time complexity of Linear Search in an unsorted array of size n?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+        type: 'mcq',
+        cat: 'TREES & BST',
+        q: 'What is the allowed balance factor for any node in a valid AVL Tree?',
+        o: ['0 only', '-1, 0, or 1', '-2 to 2', 'Any positive integer'],
+        a: 1,
+        exp: 'AVL rotations restore height balance whenever |height(left) - height(right)| exceeds 1.'
+    },
+    {
+        type: 'mcq',
+        cat: 'TREES & BST',
+        q: 'What is the worst-case search time complexity in a skewed (unbalanced) BST?',
+        o: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
         a: 2,
-        exp: "In the worst case (target absent or at the end), Linear Search inspects all n elements."
+        exp: 'A skewed BST degenerates into a Linked List of height n.'
     },
     {
-        cat: "ARRAYS & SEARCHING",
-        q: "What is a Sparse Matrix?",
-        o: ["Matrix with negative numbers", "Matrix where most elements are zero", "Variable dimension matrix", "Sorted 2D array"],
-        a: 1,
-        exp: "Sparse matrices store only non-zero entries (e.g., row, col, value) to save memory."
-    },
-
-    // SORTING ALGORITHMS
-    {
-        cat: "SORTING",
-        q: "What is the average and worst-case time complexity of Merge Sort?",
-        o: ["O(n²)", "O(n log n)", "O(log n)", "O(n)"],
-        a: 1,
-        exp: "Merge Sort always splits the array in half (log n levels) and merges in O(n) per level → O(n log n)."
-    },
-    {
-        cat: "SORTING",
-        q: "What is the worst-case time complexity of Quick Sort?",
-        o: ["O(n log n)", "O(n²)", "O(n)", "O(log n)"],
-        a: 1,
-        exp: "Poor pivot choices (e.g., already sorted array with last-element pivot) create unbalanced partitions → O(n²)."
-    },
-    {
-        cat: "SORTING",
-        q: "Which sorting algorithm repeatedly swaps adjacent elements if they are in the wrong order?",
-        o: ["Insertion Sort", "Bubble Sort", "Selection Sort", "Merge Sort"],
-        a: 1,
-        exp: "Bubble Sort compares adjacent pairs and bubbles the largest remaining element to the end each pass."
-    },
-    {
-        cat: "SORTING",
-        q: "Which sorting algorithm works best on an array that is already almost sorted?",
-        o: ["Selection Sort", "Insertion Sort", "Heap Sort", "Quick Sort (fixed pivot)"],
-        a: 1,
-        exp: "Insertion Sort performs minimal shifts on nearly sorted data, approaching O(n) time."
-    },
-    {
-        cat: "SORTING",
-        q: "Merge Sort is a classic example of which algorithmic paradigm?",
-        o: ["Greedy Approach", "Dynamic Programming", "Divide and Conquer", "Backtracking"],
+        type: 'mcq',
+        cat: 'TREES & BST',
+        q: 'In a Max-Heap, where is the largest element always stored?',
+        o: ['Leftmost leaf', 'Rightmost leaf', 'Root node', 'Last level center'],
         a: 2,
-        exp: "Divide and Conquer breaks the problem into subproblems, solves them recursively, and merges results."
+        exp: 'Every parent ≥ its children, forcing the global maximum to sit at the root.'
     },
     {
-        cat: "SORTING",
-        q: "What is the best-case time complexity of Bubble Sort with an early-exit swapped flag?",
-        o: ["O(1)", "O(n)", "O(n log n)", "O(n²)"],
+        type: 'mcq',
+        cat: 'GRAPHS',
+        q: 'Which algorithm finds shortest paths from one source in a non-negative weighted graph?',
+        o: ['Kruskal’s Algorithm', 'Dijkstra’s Algorithm', 'Prim’s Algorithm', 'Tarjan’s Algorithm'],
         a: 1,
-        exp: "If no swaps occur during the first pass, Bubble Sort stops early after O(n) comparisons."
+        exp: 'Dijkstra greedily finalizes the closest unvisited node using a Min-Priority Queue.'
     },
     {
-        cat: "SORTING",
-        q: "Which of the following sorting algorithms is non-comparison based?",
-        o: ["Merge Sort", "Quick Sort", "Radix Sort", "Heap Sort"],
+        type: 'mcq',
+        cat: 'GRAPHS',
+        q: 'Which two algorithms compute a Minimum Spanning Tree (MST)?',
+        o: ['Dijkstra & Bellman-Ford', 'Prim’s & Kruskal’s', 'BFS & DFS', 'Floyd & Johnson'],
+        a: 1,
+        exp: 'Prim grows an MST from a starting node; Kruskal sorts edges using Union-Find.'
+    },
+    {
+        type: 'mcq',
+        cat: 'GRAPHS',
+        q: 'Topological Sorting is possible only on which type of graph?',
+        o: ['Undirected Cyclic Graph', 'Directed Acyclic Graph (DAG)', 'Complete Graph', 'Bipartite Graph'],
+        a: 1,
+        exp: 'Directed cycles have circular dependencies, so topological order requires a DAG.'
+    },
+    {
+        type: 'mcq',
+        cat: 'GRAPHS',
+        q: 'What is the space complexity of an Adjacency Matrix for V vertices?',
+        o: ['O(V)', 'O(V + E)', 'O(V²)', 'O(E²)'],
         a: 2,
-        exp: "Radix Sort distributes keys digit-by-digit using buckets rather than comparing elements."
-    },
-
-    // TREES & BST
-    {
-        cat: "TREES & BST",
-        q: "Which tree traversal visits nodes in the order: Left Subtree, Root, Right Subtree?",
-        o: ["Preorder", "Inorder", "Postorder", "Level-order"],
-        a: 1,
-        exp: "Inorder traversal visits Left → Root → Right, whereas Preorder is Root → Left → Right."
+        exp: 'An Adjacency Matrix stores a V × V table regardless of edge count.'
     },
     {
-        cat: "TREES & BST",
-        q: "Which traversal on a Binary Search Tree (BST) outputs values in ascending sorted order?",
-        o: ["Preorder Traversal", "Inorder Traversal", "Postorder Traversal", "Breadth-First Traversal"],
-        a: 1,
-        exp: "Because left < root < right in every BST node, Inorder traversal produces sorted keys."
+        type: 'mcq',
+        cat: 'HASHING & COMPLEXITY',
+        q: 'Which collision resolution method stores colliding keys in a Linked List at the bucket?',
+        o: ['Linear Probing', 'Quadratic Probing', 'Separate Chaining', 'Double Hashing'],
+        a: 2,
+        exp: 'Separate Chaining hangs a dynamic bucket list off each hash table slot.'
     },
     {
-        cat: "TREES & BST",
-        q: "What is the maximum number of children a node can have in a Binary Tree?",
-        o: ["1", "2", "3", "Unlimited"],
-        a: 1,
-        exp: "Every node in a Binary Tree has at most two children: a left child and a right child."
-    },
-    {
-        cat: "TREES & BST",
-        q: "In a Binary Search Tree (BST), where are all values smaller than the root located?",
-        o: ["Right subtree", "Left subtree", "Leaf nodes only", "At the root itself"],
-        a: 1,
-        exp: "The BST invariant places smaller keys in the left subtree and larger keys in the right subtree."
-    },
-    {
-        cat: "TREES & BST",
-        q: "What is the balance factor formula for a node in an AVL Tree?",
-        o: ["Height(Left) - Height(Right)", "Left Nodes - Right Nodes", "Depth(Root) - Depth(Node)", "Total Nodes / 2"],
+        type: 'mcq',
+        cat: 'HASHING & COMPLEXITY',
+        q: 'What is the average-case lookup time complexity of a well-sized Hash Table?',
+        o: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
         a: 0,
-        exp: "AVL balance factor compares the height of the left subtree minus the height of the right subtree."
+        exp: 'A uniform hash function jumps directly to the bucket in constant O(1) expected time.'
     },
     {
-        cat: "TREES & BST",
-        q: "What is the allowed balance factor for any node in a valid AVL tree?",
-        o: ["0 only", "-1, 0, or 1", "-2 to 2", "Any positive integer"],
-        a: 1,
-        exp: "Whenever a node's balance factor leaves {-1, 0, 1}, AVL rotations rebalance the tree."
-    },
-    {
-        cat: "TREES & BST",
-        q: "What is the worst-case search time complexity in a skewed (unbalanced) BST?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        type: 'mcq',
+        cat: 'HASHING & COMPLEXITY',
+        q: 'Which asymptotic notation represents the tight bound (both upper and lower)?',
+        o: ['Big-O (O)', 'Big-Omega (Ω)', 'Big-Theta (Θ)', 'Little-o (o)'],
         a: 2,
-        exp: "A skewed BST degenerates into a Linked List of height n, making searches O(n)."
-    },
-    {
-        cat: "TREES & BST",
-        q: "In a Max-Heap, which node always contains the maximum element?",
-        o: ["Leftmost leaf", "Rightmost leaf", "Root node", "Any internal node"],
-        a: 2,
-        exp: "Every parent in a Max-Heap is ≥ its children, so the overall maximum sits at the root."
-    },
-
-    // GRAPHS
-    {
-        cat: "GRAPHS",
-        q: "Which algorithm finds the shortest path from a single source with non-negative edge weights?",
-        o: ["Kruskal's Algorithm", "Dijkstra's Algorithm", "Prim's Algorithm", "Tarjan's Algorithm"],
-        a: 1,
-        exp: "Dijkstra greedily relaxes the closest unvisited vertex using a Priority Queue."
-    },
-    {
-        cat: "GRAPHS",
-        q: "Which data structure is used to implement Depth First Search (DFS) iteratively?",
-        o: ["Queue", "Stack", "Priority Queue", "Circular Buffer"],
-        a: 1,
-        exp: "DFS plunges deep along one branch before backtracking, which relies on a LIFO Stack."
-    },
-    {
-        cat: "GRAPHS",
-        q: "What is a Minimum Spanning Tree (MST) of a connected weighted graph?",
-        o: ["Tree connecting all vertices with minimum total edge weight", "Shortest path between 2 vertices", "Graph with no cycles", "Tree with minimum height"],
-        a: 0,
-        exp: "An MST connects all V vertices with V - 1 edges while minimizing the sum of edge weights."
-    },
-    {
-        cat: "GRAPHS",
-        q: "Which two algorithms are standard for finding a Minimum Spanning Tree (MST)?",
-        o: ["Dijkstra and Bellman-Ford", "Prim's and Kruskal's", "BFS and DFS", "Floyd-Warshall and Johnson"],
-        a: 1,
-        exp: "Prim grows an MST from a vertex; Kruskal sorts edges and adds them using Disjoint Set Union."
-    },
-    {
-        cat: "GRAPHS",
-        q: "Topological Sorting is possible only on which type of graph?",
-        o: ["Undirected Cyclic Graph", "Directed Acyclic Graph (DAG)", "Complete Graph", "Bipartite Graph"],
-        a: 1,
-        exp: "Directed cycles create circular dependencies, so topological ordering requires a DAG."
-    },
-    {
-        cat: "GRAPHS",
-        q: "What is the space complexity of an Adjacency Matrix for a graph with V vertices?",
-        o: ["O(V)", "O(V + E)", "O(V²)", "O(E²)"],
-        a: 2,
-        exp: "An Adjacency Matrix allocates a V × V grid regardless of how few edges exist."
-    },
-
-    // HASHING & COMPLEXITY
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "What is the average-case time complexity of lookup in a Hash Table?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
-        a: 0,
-        exp: "A good hash function maps keys directly to bucket indices in constant O(1) expected time."
-    },
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "Which collision resolution technique stores colliding items in a Linked List at the same bucket?",
-        o: ["Linear Probing", "Quadratic Probing", "Separate Chaining", "Double Hashing"],
-        a: 2,
-        exp: "Separate Chaining attaches a bucket list (or tree) at each slot to hold colliding keys."
-    },
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "What is the worst-case lookup time in a Hash Table if every key collides into one bucket?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
-        a: 2,
-        exp: "When all n keys hash to the same bucket, lookup degrades to scanning all n elements."
-    },
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "Which asymptotic notation represents the upper bound (worst-case growth rate)?",
-        o: ["Big-O (O)", "Big-Omega (Ω)", "Big-Theta (Θ)", "Little-o (o)"],
-        a: 0,
-        exp: "Big-O bounds an algorithm's growth from above, while Omega bounds from below and Theta bounds tightly."
-    },
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "What is the time complexity of finding the maximum element in an unsorted array of size n?",
-        o: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
-        a: 2,
-        exp: "Every element could be the largest, so you must examine all n items once."
-    },
-    {
-        cat: "HASHING & COMPLEXITY",
-        q: "Which asymptotic notation denotes a tight bound (both upper and lower bound)?",
-        o: ["Big-O (O)", "Big-Omega (Ω)", "Big-Theta (Θ)", "Little-omega (ω)"],
-        a: 2,
-        exp: "f(n) = Θ(g(n)) means f(n) grows at the exact same asymptotic rate as g(n) up to constants."
+        exp: 'Big-Theta (Θ) sandwiches an algorithm between matching upper and lower bounds.'
     },
 ];
 
-// ===== WEB AUDIO SYNTHESIZER (Zero dependencies) =====
+// ===== WEB AUDIO SYNTHESIZER =====
 const SoundEngine = (() => {
     let ctx = null;
     let enabled = true;
@@ -389,13 +320,11 @@ const SoundEngine = (() => {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) ctx = new AudioCtx();
         }
-        if (ctx && ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
         return ctx;
     }
 
-    function tone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+    function tone(freq, duration, type = 'sine', volume = 0.11, delay = 0) {
         const c = getCtx();
         if (!c) return;
         const start = c.currentTime + delay;
@@ -419,19 +348,18 @@ const SoundEngine = (() => {
             if (enabled) this.playBell();
             return enabled;
         },
+        playClick() { tone(620, 0.05, 'triangle', 0.06, 0); },
         playCorrect(combo = 1) {
-            const boost = Math.min(combo, 6) * 28;
+            const boost = Math.min(combo, 6) * 26;
             tone(523.25 + boost, 0.14, 'triangle', 0.13, 0);
             tone(659.25 + boost, 0.16, 'triangle', 0.13, 0.07);
             tone(783.99 + boost, 0.24, 'triangle', 0.14, 0.14);
         },
         playWrong() {
-            tone(190, 0.18, 'sawtooth', 0.09, 0);
-            tone(145, 0.25, 'sawtooth', 0.09, 0.12);
+            tone(185, 0.18, 'sawtooth', 0.09, 0);
+            tone(140, 0.25, 'sawtooth', 0.09, 0.12);
         },
-        playTick() {
-            tone(880, 0.05, 'sine', 0.05, 0);
-        },
+        playTick() { tone(880, 0.045, 'sine', 0.05, 0); },
         playBell() {
             tone(1318.5, 0.45, 'sine', 0.13, 0);
             tone(2637.0, 0.35, 'sine', 0.05, 0);
@@ -441,19 +369,15 @@ const SoundEngine = (() => {
             tone(880.0, 0.16, 'sine', 0.12, 0.08);
         },
         playWaveClear() {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                tone(f, 0.22, 'triangle', 0.13, idx * 0.09);
-            });
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, 0.22, 'triangle', 0.13, idx * 0.09));
         },
         playGameOver() {
-            [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
-                tone(f, 0.24, 'triangle', 0.12, idx * 0.14);
-            });
+            [392, 349.23, 311.13, 261.63].forEach((f, idx) => tone(f, 0.24, 'triangle', 0.12, idx * 0.14));
         },
     };
 })();
 
-// ===== CUSTOMER APPEARANCES =====
+// ===== APPEARANCE & STATE =====
 const HAIR_COLORS = ['hair-brown', 'hair-black', 'hair-blonde', 'hair-red', 'hair-blue', 'hair-silver'];
 const HAIR_STYLES = ['hair-short', 'hair-long', 'hair-spiky', 'hair-curly'];
 const SKIN_TONES = ['skin-light', 'skin-medium', 'skin-tan', 'skin-brown', 'skin-dark'];
@@ -470,20 +394,19 @@ const SPEECH_LINES = [
     "Glad I joined the FIFO queue!",
     "Hope the line moves fast!",
     "My train leaves in 10 minutes!",
-    "Big fan of your DSA skills!",
+    "Show me your DSA skills!",
     "Take your time, I'm patient.",
     "One window seat ticket please!",
     "Ready when you are!",
-    "Let's see how quick this is!",
 ];
 
-// ===== GAME STATE =====
 let wasmReady = false;
-let shuffledQuestions = [];
+let hallScene = null;
+let shuffledChallenges = [];
 
 let gameState = {
-    mode: 'endless',      // 'endless' | 'classic'
-    difficulty: 'normal', // 'chill' | 'normal' | 'speed'
+    mode: 'endless',
+    difficulty: 'normal',
     started: false,
     score: 0,
     highScore: Number(localStorage.getItem(CONFIG.STORAGE_KEY) || 0),
@@ -494,7 +417,7 @@ let gameState = {
     bestCombo: 0,
     answeredCount: 0,
     correctCount: 0,
-    currentQuestion: 0,
+    currentIndex: 0,
     timeLeft: 25,
     maxTime: 25,
     timerInterval: null,
@@ -503,16 +426,17 @@ let gameState = {
     customerAppearances: [],
     customerIdCounter: 5,
     lifelines: { fifty: 2, coffee: 2, skip: 2 },
-    fiftyUsedOnCurrent: false,
+    hintUsedOnCurrent: false,
+    seqPicked: [], // array of { poolIdx, value }
 };
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function shuffleQuestions() {
-    shuffledQuestions = [...ALL_QUESTIONS];
-    for (let i = shuffledQuestions.length - 1; i > 0; i--) {
+function shuffleChallenges() {
+    shuffledChallenges = [...ALL_CHALLENGES];
+    for (let i = shuffledChallenges.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [shuffledQuestions[i], shuffledQuestions[j]] = [shuffledQuestions[j], shuffledQuestions[i]];
+        [shuffledChallenges[i], shuffledChallenges[j]] = [shuffledChallenges[j], shuffledChallenges[i]];
     }
 }
 
@@ -526,8 +450,8 @@ function generateAppearance(id) {
         hairStyle: pick(HAIR_STYLES),
         skinTone: pick(SKIN_TONES),
         shirtColor: isVip ? 'shirt-gold' : pick(SHIRT_COLORS),
-        accessory: isVip ? 'acc-crown' : pick(ACCESSORIES),
-        speech: isVip ? "VIP Priority! Double points if you serve me right!" : pick(SPEECH_LINES),
+        accessory: isVip ? 'acc-shades' : pick(ACCESSORIES),
+        speech: isVip ? "VIP Priority! Serve me fast for 2x points!" : pick(SPEECH_LINES),
     };
 }
 
@@ -540,6 +464,24 @@ function getAppearance(customerId) {
     return existing;
 }
 
+function getQueuedAppearances() {
+    if (!wasmReady) return [];
+    const total = Module.ccall("getCustomers", "number", [], []);
+    const list = [];
+    for (let i = 0; i < total; i++) {
+        const customerId = gameState.customerIdCounter - total + i + 1;
+        list.push(getAppearance(customerId > 0 ? customerId : i + 1));
+    }
+    return list;
+}
+
+function getActiveCustomerId() {
+    if (!wasmReady) return 1;
+    const total = Module.ccall("getCustomers", "number", [], []);
+    const id = gameState.customerIdCounter - total + 1;
+    return id > 0 ? id : 1;
+}
+
 // ===== TOAST & FLOATING SCORE =====
 function showToast(message, type = 'info', icon = 'ℹ️') {
     const container = document.getElementById('toast-container');
@@ -547,7 +489,6 @@ function showToast(message, type = 'info', icon = 'ℹ️') {
     toast.className = `toast ${type}`;
     toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
     container.appendChild(toast);
-
     setTimeout(() => {
         toast.classList.add('exiting');
         setTimeout(() => toast.remove(), 350);
@@ -579,15 +520,15 @@ function resizeConfetti() {
 window.addEventListener('resize', resizeConfetti);
 resizeConfetti();
 
-function launchConfetti(amount = 75) {
+function launchConfetti(amount = 65) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const colors = ['#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#f472b6', '#ffffff'];
     for (let i = 0; i < amount; i++) {
         confettiPieces.push({
-            x: window.innerWidth / 2 + (Math.random() - 0.5) * 260,
-            y: window.innerHeight * 0.45,
+            x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 280,
+            y: window.innerHeight * 0.42,
             vx: (Math.random() - 0.5) * 15,
-            vy: -Math.random() * 17 - 4,
+            vy: -Math.random() * 16 - 4,
             w: Math.random() * 8 + 4,
             h: Math.random() * 6 + 3,
             color: pick(colors),
@@ -615,7 +556,6 @@ function animateConfetti() {
         p.vx *= 0.99;
         p.rotation += p.rotationSpeed;
         p.life -= 0.01;
-
         confettiCtx.save();
         confettiCtx.translate(p.x, p.y);
         confettiCtx.rotate((p.rotation * Math.PI) / 180);
@@ -624,68 +564,18 @@ function animateConfetti() {
         confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         confettiCtx.restore();
     }
-    if (alive) {
-        requestAnimationFrame(animateConfetti);
-    } else {
+    if (alive) requestAnimationFrame(animateConfetti);
+    else {
         confettiAnimating = false;
         confettiPieces = [];
         confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
 }
 
-// ===== AMBIENT PARTICLES =====
-const particleCanvas = document.getElementById('particles');
-const particleCtx = particleCanvas.getContext('2d');
-let particles = [];
-
-function resizeParticles() {
-    particleCanvas.width = window.innerWidth;
-    particleCanvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resizeParticles);
-resizeParticles();
-
-function initParticles() {
-    particles = [];
-    for (let i = 0; i < CONFIG.MAX_PARTICLES; i++) {
-        particles.push({
-            x: Math.random() * particleCanvas.width,
-            y: Math.random() * particleCanvas.height,
-            r: Math.random() * 1.6 + 0.3,
-            vx: (Math.random() - 0.5) * 0.28,
-            vy: (Math.random() - 0.5) * 0.28,
-            alpha: Math.random() * 0.28 + 0.05,
-        });
-    }
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        animateParticles();
-    }
-}
-
-function animateParticles() {
-    particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-    for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = particleCanvas.width;
-        if (p.x > particleCanvas.width) p.x = 0;
-        if (p.y < 0) p.y = particleCanvas.height;
-        if (p.y > particleCanvas.height) p.y = 0;
-
-        particleCtx.beginPath();
-        particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        particleCtx.fillStyle = `rgba(148, 163, 184, ${p.alpha})`;
-        particleCtx.fill();
-    }
-    requestAnimationFrame(animateParticles);
-}
-initParticles();
-
-// ===== COMBO POPUP & SHAKE =====
 function showCombo(combo) {
     if (combo < CONFIG.COMBO_THRESHOLD) return;
     const popup = document.getElementById('combo-popup');
-    popup.textContent = `🔥 x${combo} STREAK!`;
+    popup.textContent = combo >= CONFIG.COMBO_THRESHOLD ? `🔥 x${combo} FEVER!` : `🔥 x${combo}`;
     popup.classList.remove('hidden', 'show');
     void popup.offsetWidth;
     popup.classList.add('show');
@@ -697,42 +587,10 @@ function screenShake() {
     setTimeout(() => document.body.classList.remove('screen-shake'), 400);
 }
 
-// ===== CHARACTER & QUEUE RENDERING =====
-function buildPersonHTML(appearance, extraClass = '') {
-    const a = appearance;
-    return `
-        <div class="person ${extraClass}">
-            <div class="person-head ${a.skinTone}">
-                <div class="hair ${a.hairColor} ${a.hairStyle}"></div>
-                <div class="accessory ${a.accessory}"></div>
-                <div class="face">
-                    <div class="brows">
-                        <div class="brow left-brow"></div>
-                        <div class="brow right-brow"></div>
-                    </div>
-                    <div class="eye left-eye"></div>
-                    <div class="eye right-eye"></div>
-                    <div class="mouth mouth-happy"></div>
-                </div>
-            </div>
-            <div class="person-body ${a.shirtColor}">
-                <div class="arm left-arm"></div>
-                <div class="arm right-arm"></div>
-            </div>
-        </div>
-    `;
-}
-
-function getActiveCustomerId() {
-    if (!wasmReady) return 1;
-    const total = Module.ccall("getCustomers", "number", [], []);
-    const id = gameState.customerIdCounter - total + 1;
-    return id > 0 ? id : 1;
-}
-
+// ===== SCENE & QUEUE SYNC =====
 function updateFifoVisualizer(opText = 'READY', opClass = '') {
     if (!wasmReady) return;
-    const total = Module.ccall("getCustomers", "number", [], []);
+    const list = getQueuedAppearances();
     const track = document.getElementById('fifo-track');
     const opBadge = document.getElementById('fifo-op');
     if (opBadge) {
@@ -742,87 +600,38 @@ function updateFifoVisualizer(opText = 'READY', opClass = '') {
     if (!track) return;
     track.innerHTML = '';
 
-    if (total === 0) {
+    if (list.length === 0) {
         track.innerHTML = '<span class="fifo-arrow">EMPTY QUEUE (front == rear)</span>';
         return;
     }
 
-    for (let i = 0; i < total; i++) {
-        const customerId = gameState.customerIdCounter - total + i + 1;
-        const app = getAppearance(customerId > 0 ? customerId : i + 1);
+    list.forEach((app, i) => {
         const node = document.createElement('div');
         node.className = 'fifo-node' + (i === 0 ? ' front' : '');
-        const ptrLabel = i === 0 ? 'FRONT' : (i === total - 1 ? 'REAR' : `#${i + 1}`);
+        const ptrLabel = i === 0 ? 'FRONT' : (i === list.length - 1 ? 'REAR' : `#${i + 1}`);
         node.innerHTML = `
             <span class="fifo-node-ptr">${ptrLabel}</span>
-            <span class="fifo-node-id">${app.isVip ? '👑' : ''}${app.name.slice(0, 5)}</span>
+            <span class="fifo-node-id">${app.isVip ? '👑' : ''}${app.name.slice(0, 6)}</span>
         `;
         track.appendChild(node);
-        if (i < total - 1) {
+        if (i < list.length - 1) {
             const arrow = document.createElement('span');
             arrow.className = 'fifo-arrow';
             arrow.textContent = '→';
             track.appendChild(arrow);
         }
-    }
+    });
 }
 
-function updateQueue(animateEnter = false) {
+function syncVisualQueue(isNewWave = false) {
     if (!wasmReady) return;
-    const total = Module.ccall("getCustomers", "number", [], []);
-    const queueEl = document.getElementById('customer-queue');
-    queueEl.innerHTML = '';
-
-    for (let i = 0; i < total; i++) {
-        const customerId = gameState.customerIdCounter - total + i + 1;
-        const appearance = getAppearance(customerId > 0 ? customerId : i + 1);
-
-        const customerDiv = document.createElement('div');
-        customerDiv.className = 'queue-customer' + (i === 0 ? ' active' : '') + (animateEnter ? ' entering' : '');
-        if (animateEnter) customerDiv.style.animationDelay = `${i * 0.08}s`;
-        customerDiv.innerHTML = `
-            ${buildPersonHTML(appearance)}
-            <span class="queue-label">${i === 0 ? (appearance.isVip ? '👑 NEXT' : '→ NEXT') : '#' + (i + 1)}</span>
-        `;
-        queueEl.appendChild(customerDiv);
+    const list = getQueuedAppearances();
+    const anger = Module.ccall("getAnger", "number", [], []);
+    if (hallScene) {
+        hallScene.setNowServing(gameState.ticketsSold + 1);
+        hallScene.syncQueue(list, anger, isNewWave);
     }
-
-    const deskNum = document.getElementById('desk-number');
-    if (deskNum) {
-        deskNum.textContent = '#' + String(gameState.ticketsSold + 1).padStart(2, '0');
-    }
-
     updateFifoVisualizer();
-}
-
-function triggerServeVisuals() {
-    const firstCustomer = document.querySelector('#customer-queue .queue-customer');
-    if (firstCustomer) {
-        firstCustomer.classList.add('served');
-        const person = firstCustomer.querySelector('.person');
-        if (person) person.classList.add('cheering');
-    }
-
-    const clerk = document.getElementById('clerk-person');
-    if (clerk) {
-        clerk.classList.add('cheering');
-        setTimeout(() => clerk.classList.remove('cheering'), 600);
-    }
-
-    const ticket = document.getElementById('flying-ticket');
-    if (ticket) {
-        ticket.classList.remove('hidden', 'delivering');
-        void ticket.offsetWidth;
-        ticket.classList.add('delivering');
-        setTimeout(() => ticket.classList.add('hidden'), 850);
-    }
-}
-
-function triggerStormOffVisuals() {
-    const firstCustomer = document.querySelector('#customer-queue .queue-customer');
-    if (firstCustomer) {
-        firstCustomer.classList.add('storm-off');
-    }
 }
 
 function updateCurrentCustomer() {
@@ -834,51 +643,18 @@ function updateCurrentCustomer() {
     const patience = Math.max(0, 100 - anger);
     const appearance = getAppearance(getActiveCustomerId());
 
-    const portrait = document.getElementById('current-customer-visual');
-    if (portrait) {
-        const headEl = portrait.querySelector('.person-head');
-        const hairEl = portrait.querySelector('.hair');
-        const accEl = portrait.querySelector('.accessory');
-        const bodyEl = portrait.querySelector('.person-body');
-        const mouthEl = portrait.querySelector('.mouth');
-
-        if (headEl) headEl.className = `person-head ${appearance.skinTone}`;
-        if (hairEl) hairEl.className = `hair ${appearance.hairColor} ${appearance.hairStyle}`;
-        if (accEl) accEl.className = `accessory ${appearance.accessory}`;
-        if (bodyEl) bodyEl.className = `person-body ${appearance.shirtColor}`;
-
-        portrait.classList.remove('is-angry', 'is-happy');
-        if (patience > 65) portrait.classList.add('is-happy');
-        else if (patience <= 40) portrait.classList.add('is-angry');
-
-        if (mouthEl) {
-            mouthEl.className = 'mouth';
-            if (patience > 65) mouthEl.classList.add('mouth-happy');
-            else if (patience > 40) mouthEl.classList.add('mouth-neutral');
-            else if (patience > 15) mouthEl.classList.add('mouth-angry');
-            else mouthEl.classList.add('mouth-furious');
-        }
-    }
-
-    const moodFx = document.getElementById('mood-effects');
-    if (moodFx) {
-        moodFx.textContent = patience <= 25 ? '💢' : patience <= 45 ? '💧' : '';
-    }
+    if (hallScene) hallScene.setActivePatience(patience);
 
     document.getElementById('customer-name').textContent = appearance.name;
-    const vipTag = document.getElementById('vip-tag');
-    if (vipTag) vipTag.classList.toggle('hidden', !appearance.isVip);
-
-    const rewardEl = document.getElementById('customer-reward');
-    if (rewardEl) {
-        rewardEl.textContent = appearance.isVip ? 'Reward: 2x VIP Bonus' : 'Reward: +100 base';
-    }
+    document.getElementById('vip-tag').classList.toggle('hidden', !appearance.isVip);
+    document.getElementById('customer-reward').textContent =
+        appearance.isVip ? 'Reward: 2x VIP Bonus' : 'Reward: +100 base';
 
     document.getElementById('speech-text').textContent =
-        patience > 65 ? appearance.speech :
-        patience > 35 ? "Hurry up, my patience is dropping!" :
-        patience > 10 ? "This queue is taking way too long!" :
-        "I'm about to walk out!! 😡";
+        patience > 65 ? `"${appearance.speech}"` :
+        patience > 35 ? '"Hurry up, my patience is dropping!"' :
+        patience > 10 ? '"This queue is taking way too long!"' :
+        '"I am about to walk out!! 😡"';
 
     const fill = document.getElementById('anger-fill');
     fill.style.width = `${patience}%`;
@@ -891,8 +667,7 @@ function updateCurrentCustomer() {
     valEl.textContent = `${patience}%`;
     valEl.style.color = patience > 60 ? '#22c55e' : patience > 30 ? '#eab308' : '#ef4444';
 
-    const emoji = document.getElementById('anger-emoji');
-    emoji.textContent =
+    document.getElementById('anger-emoji').textContent =
         patience > 80 ? '😊' :
         patience > 60 ? '🙂' :
         patience > 40 ? '😐' :
@@ -900,10 +675,9 @@ function updateCurrentCustomer() {
         patience > 5 ? '🤬' : '💀';
 }
 
-// ===== TIMER =====
+// ===== TIMER & LIVE PATIENCE PRESSURE =====
 function startTimer() {
     const diff = DIFFICULTIES[gameState.difficulty];
-    // Slightly tighten timer on later waves in Endless mode (floor at 10s)
     const waveReduction = gameState.mode === 'endless' ? Math.min((gameState.wave - 1) * 2, 8) : 0;
     gameState.maxTime = Math.max(10, diff.time - waveReduction);
     gameState.timeLeft = gameState.maxTime;
@@ -916,6 +690,15 @@ function startTimer() {
 
         gameState.timeLeft--;
         updateTimerDisplay();
+
+        // Live impatience tick when half the timer has elapsed
+        if (gameState.timeLeft > 0 && gameState.timeLeft <= Math.floor(gameState.maxTime * 0.5) && gameState.timeLeft % 3 === 0) {
+            const curAnger = Module.ccall("getAnger", "number", [], []);
+            if (curAnger < 85) {
+                Module.ccall("increaseAnger", "number", ["number"], [4]);
+                updateCurrentCustomer();
+            }
+        }
 
         if (gameState.timeLeft > 0 && gameState.timeLeft <= 5) {
             SoundEngine.playTick();
@@ -954,6 +737,7 @@ function handleTimeout() {
     gameState.answeredCount++;
     updateComboDisplay();
 
+    if (hallScene) hallScene.triggerWrong();
     Module.ccall("increaseAnger", "number", ["number"], [diff.angerTimeout]);
     const anger = Module.ccall("getAnger", "number", [], []);
     updateCurrentCustomer();
@@ -964,25 +748,20 @@ function handleTimeout() {
     if (anger >= 100) {
         handleCustomerStormOff();
     } else {
-        gameState.currentQuestion++;
-        setTimeout(() => loadQuestion(), 900);
+        gameState.currentIndex++;
+        setTimeout(() => loadChallenge(), 950);
     }
 }
 
-// ===== LIVES & CUSTOMER STORM OFF =====
+// ===== LIVES & STORM OFF =====
 function updateLivesDisplay() {
     const livesEl = document.getElementById('lives');
     if (!livesEl) return;
     livesEl.innerHTML = '';
     for (let i = 0; i < 3; i++) {
         const heart = document.createElement('span');
-        if (i < gameState.lives) {
-            heart.className = 'heart';
-            heart.textContent = '❤️';
-        } else {
-            heart.className = 'heart lost';
-            heart.textContent = '🖤';
-        }
+        heart.className = i < gameState.lives ? 'heart' : 'heart lost';
+        heart.textContent = i < gameState.lives ? '❤️' : '🖤';
         livesEl.appendChild(heart);
     }
 }
@@ -997,9 +776,7 @@ function deductLife(reason = "Wrong answer!") {
     if (gameState.lives <= 0) {
         SoundEngine.playGameOver();
         showToast("💀 Out of lives! Shift ended!", 'error', '💔');
-        setTimeout(() => {
-            gameOver("You lost all your lives! (" + reason + ")");
-        }, 650);
+        setTimeout(() => gameOver(`You lost all your lives! (${reason})`), 650);
         return true;
     }
 
@@ -1008,7 +785,7 @@ function deductLife(reason = "Wrong answer!") {
 }
 
 function handleCustomerStormOff() {
-    triggerStormOffVisuals();
+    if (hallScene) hallScene.triggerStormOff();
     Module.ccall("serveCustomer", "number", [], []);
     updateFifoVisualizer('DEQUEUE (LEFT!)', 'dequeue');
 
@@ -1018,19 +795,21 @@ function handleCustomerStormOff() {
             handleQueueCleared();
             return;
         }
-        updateQueue();
+        syncVisualQueue();
         updateCurrentCustomer();
-        gameState.currentQuestion++;
-        loadQuestion();
-    }, 650);
+        gameState.currentIndex++;
+        loadChallenge();
+    }, 700);
 }
 
-// ===== SCORE, COMBO & LIFELINES =====
+// ===== SCORE, FEVER MODE & LIFELINES =====
 function addScore(points, sourceEl) {
-    const multiplier = Math.max(1, 1 + Math.floor(gameState.combo / 2));
+    const feverActive = gameState.combo >= CONFIG.COMBO_THRESHOLD;
+    const streakMult = Math.max(1, 1 + Math.floor(gameState.combo / 2));
     const appearance = getAppearance(getActiveCustomerId());
     const vipMult = appearance.isVip ? 2 : 1;
-    const total = points * multiplier * vipMult;
+    const feverBonus = feverActive ? 2 : 1;
+    const total = points * streakMult * vipMult * feverBonus;
     gameState.score += total;
 
     const scoreEl = document.getElementById('score');
@@ -1039,25 +818,28 @@ function addScore(points, sourceEl) {
     void scoreEl.offsetWidth;
     scoreEl.classList.add('score-pop');
 
-    showFloatingScore(`+${total}${vipMult > 1 ? ' 👑' : ''}`, sourceEl);
+    const label = `+${total}${appearance.isVip ? ' 👑' : ''}${feverActive ? ' 🔥' : ''}`;
+    showFloatingScore(label, sourceEl);
+    if (hallScene) hallScene.triggerServe(label);
 
     if (gameState.score > gameState.highScore) {
         gameState.highScore = gameState.score;
         localStorage.setItem(CONFIG.STORAGE_KEY, String(gameState.highScore));
         document.getElementById('high-score').textContent = gameState.highScore;
     }
+    return label;
 }
 
 function updateComboDisplay() {
     const comboEl = document.getElementById('combo');
+    const isFever = gameState.combo >= CONFIG.COMBO_THRESHOLD;
     comboEl.textContent = `x${gameState.combo}`;
-    if (gameState.combo >= CONFIG.COMBO_THRESHOLD) {
-        comboEl.style.color = '#fbbf24';
-        comboEl.style.textShadow = '0 0 12px rgba(251,191,36,0.55)';
-    } else {
-        comboEl.style.color = '';
-        comboEl.style.textShadow = '';
-    }
+    comboEl.style.color = isFever ? '#fbbf24' : '';
+    comboEl.style.textShadow = isFever ? '0 0 12px rgba(251,191,36,0.55)' : '';
+
+    document.getElementById('fever-badge').classList.toggle('hidden', !isFever);
+    if (hallScene) hallScene.setFever(isFever);
+
     if (gameState.combo > gameState.bestCombo) {
         gameState.bestCombo = gameState.combo;
     }
@@ -1068,34 +850,45 @@ function updateLifelinesUI() {
     document.getElementById('count-coffee').textContent = gameState.lifelines.coffee;
     document.getElementById('count-skip').textContent = gameState.lifelines.skip;
 
-    document.getElementById('lifeline-5050').disabled = gameState.lifelines.fifty <= 0 || gameState.fiftyUsedOnCurrent || gameState.isLocked;
+    document.getElementById('lifeline-5050').disabled = gameState.lifelines.fifty <= 0 || gameState.hintUsedOnCurrent || gameState.isLocked;
     document.getElementById('lifeline-coffee').disabled = gameState.lifelines.coffee <= 0 || gameState.isLocked;
     document.getElementById('lifeline-skip').disabled = gameState.lifelines.skip <= 0 || gameState.isLocked;
 }
 
 function useFiftyFifty() {
     if (gameState.isLocked || gameState.isPaused || !gameState.started) return;
-    if (gameState.lifelines.fifty <= 0 || gameState.fiftyUsedOnCurrent) return;
+    if (gameState.lifelines.fifty <= 0 || gameState.hintUsedOnCurrent) return;
 
-    const qData = shuffledQuestions[gameState.currentQuestion];
-    const buttons = Array.from(document.querySelectorAll('.options-grid button'));
-    const wrongIndices = [0, 1, 2, 3].filter(idx => idx !== qData.a);
-
-    // Shuffle wrong indices and eliminate 2
-    for (let i = wrongIndices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [wrongIndices[i], wrongIndices[j]] = [wrongIndices[j], wrongIndices[i]];
-    }
-    wrongIndices.slice(0, 2).forEach(idx => {
-        buttons[idx].classList.add('eliminated');
-        buttons[idx].disabled = true;
-    });
-
+    const ch = shuffledChallenges[gameState.currentIndex];
     gameState.lifelines.fifty--;
-    gameState.fiftyUsedOnCurrent = true;
+    gameState.hintUsedOnCurrent = true;
     SoundEngine.playPowerup();
+
+    if (ch.type === 'sequence') {
+        // Auto-place the next expected element into the tray as a smart hint!
+        const nextIndex = gameState.seqPicked.length;
+        if (nextIndex < ch.answerSeq.length) {
+            const targetVal = ch.answerSeq[nextIndex];
+            const poolBtns = Array.from(document.querySelectorAll('#seq-pool .seq-tile'));
+            const match = poolBtns.find(b => !b.disabled && b.dataset.val === targetVal);
+            if (match) match.click();
+        }
+        showToast("✂️ Hint placed the next element in your sequence!", 'info', '✂️');
+    } else {
+        const buttons = Array.from(document.querySelectorAll('.options-grid button'));
+        const wrongIndices = [0, 1, 2, 3].filter(idx => idx !== ch.a);
+        for (let i = wrongIndices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [wrongIndices[i], wrongIndices[j]] = [wrongIndices[j], wrongIndices[i]];
+        }
+        wrongIndices.slice(0, 2).forEach(idx => {
+            buttons[idx].classList.add('eliminated');
+            buttons[idx].disabled = true;
+        });
+        showToast("✂️ 50/50 eliminated 2 wrong options!", 'info', '✂️');
+    }
+
     updateLifelinesUI();
-    showToast("✂️ 50/50 used — 2 wrong answers removed!", 'info', '✂️');
 }
 
 function useCoffee() {
@@ -1106,7 +899,6 @@ function useCoffee() {
     gameState.timeLeft = Math.min(gameState.maxTime + 15, gameState.timeLeft + 10);
     updateTimerDisplay();
 
-    // Safely reduce anger in C/WASM without ever dipping below 0
     const currentAnger = Module.ccall("getAnger", "number", [], []);
     if (currentAnger > 0) {
         const reduceBy = Math.min(currentAnger, 35);
@@ -1116,7 +908,7 @@ function useCoffee() {
 
     SoundEngine.playPowerup();
     updateLifelinesUI();
-    showToast("☕ Coffee served! +10s & customer calmed!", 'success', '☕');
+    showToast("☕ Espresso served! +10s & customer calmed!", 'success', '☕');
 }
 
 function useSkip() {
@@ -1125,93 +917,203 @@ function useSkip() {
 
     gameState.lifelines.skip--;
     SoundEngine.playPowerup();
-    gameState.currentQuestion++;
-    showToast("⏭️ Skipped to a fresh DSA question!", 'info', '⏭️');
-    loadQuestion();
+    gameState.currentIndex++;
+    showToast("⏭️ Skipped to a fresh challenge!", 'info', '⏭️');
+    loadChallenge();
 }
 
-// ===== LOAD & CHECK QUESTION =====
-function loadQuestion() {
-    if (!shuffledQuestions.length) shuffleQuestions();
-
-    if (gameState.currentQuestion >= shuffledQuestions.length) {
-        gameState.currentQuestion = 0;
-        shuffleQuestions();
+// ===== LOAD & INTERACTIVE CHALLENGE RENDERING =====
+function loadChallenge() {
+    if (!shuffledChallenges.length) shuffleChallenges();
+    if (gameState.currentIndex >= shuffledChallenges.length) {
+        gameState.currentIndex = 0;
+        shuffleChallenges();
     }
 
-    const qData = shuffledQuestions[gameState.currentQuestion];
-    gameState.fiftyUsedOnCurrent = false;
+    const ch = shuffledChallenges[gameState.currentIndex];
+    gameState.hintUsedOnCurrent = false;
+    gameState.seqPicked = [];
 
-    document.getElementById('question').textContent = qData.q;
+    document.getElementById('question').textContent = ch.q;
     document.getElementById('question-number').textContent = `Q${gameState.answeredCount + 1}`;
-    document.getElementById('topic-badge').textContent = qData.cat;
+    document.getElementById('topic-badge').textContent = ch.cat;
+    document.getElementById('type-badge').textContent =
+        ch.type === 'sequence' ? 'INTERACTIVE TRACE' :
+        ch.type === 'code' ? 'CODE TRACE' : 'CONCEPT';
+
+    const codeEl = document.getElementById('code-snippet');
+    if (ch.code) {
+        codeEl.querySelector('code').textContent = ch.code;
+        codeEl.classList.remove('hidden');
+    } else {
+        codeEl.classList.add('hidden');
+    }
+
     document.getElementById('explanation-box').classList.add('hidden');
 
-    const card = document.getElementById('question-card');
-    card.style.animation = 'none';
-    void card.offsetWidth;
-    card.style.animation = 'bubblePop 0.32s ease';
-
     const optionsEl = document.getElementById('options');
-    optionsEl.innerHTML = '';
+    const seqBuilder = document.getElementById('sequence-builder');
 
-    const letters = ['A', 'B', 'C', 'D'];
-    qData.o.forEach((optText, i) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
-        button.onclick = () => checkAnswer(i, button);
-        optionsEl.appendChild(button);
-    });
+    if (ch.type === 'sequence') {
+        optionsEl.classList.add('hidden');
+        seqBuilder.classList.remove('hidden');
+        renderSequenceBuilder(ch);
+        document.getElementById('q-progress').textContent = 'Click tiles in order • H / G / S';
+    } else {
+        seqBuilder.classList.add('hidden');
+        optionsEl.classList.remove('hidden');
+        optionsEl.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        ch.o.forEach((optText, i) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
+            button.onclick = () => checkMcqAnswer(i, button);
+            optionsEl.appendChild(button);
+        });
+        document.getElementById('q-progress').textContent = 'Keys: 1-4 / A-D • H / G / S';
+    }
 
     gameState.isLocked = false;
     updateLifelinesUI();
     startTimer();
 }
 
-function showExplanation(text) {
-    const box = document.getElementById('explanation-box');
-    document.getElementById('explanation-text').textContent = text;
-    box.classList.remove('hidden');
+function renderSequenceBuilder(ch) {
+    const tray = document.getElementById('seq-tray');
+    const pool = document.getElementById('seq-pool');
+    const submitBtn = document.getElementById('btn-seq-submit');
+    const clearBtn = document.getElementById('btn-seq-clear');
+
+    tray.className = 'seq-tray';
+    tray.innerHTML = '<span class="seq-placeholder">Click elements in exact order...</span>';
+    pool.innerHTML = '';
+    submitBtn.disabled = true;
+    clearBtn.disabled = false;
+
+    ch.pool.forEach((val, poolIdx) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'seq-tile';
+        tile.dataset.val = val;
+        tile.dataset.idx = String(poolIdx);
+        tile.textContent = val;
+        tile.onclick = () => {
+            if (gameState.isLocked || gameState.isPaused) return;
+            SoundEngine.playClick();
+            tile.disabled = true;
+            gameState.seqPicked.push({ poolIdx, value: val });
+            refreshSequenceTray(ch);
+        };
+        pool.appendChild(tile);
+    });
 }
 
-function checkAnswer(selected, buttonEl) {
+function refreshSequenceTray(ch) {
+    const tray = document.getElementById('seq-tray');
+    const submitBtn = document.getElementById('btn-seq-submit');
+    tray.innerHTML = '';
+
+    if (gameState.seqPicked.length === 0) {
+        tray.innerHTML = '<span class="seq-placeholder">Click elements in exact order...</span>';
+        submitBtn.disabled = true;
+        return;
+    }
+
+    gameState.seqPicked.forEach((item, pos) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'seq-picked';
+        chip.title = 'Click to remove';
+        chip.textContent = item.value;
+        chip.onclick = () => {
+            if (gameState.isLocked || gameState.isPaused) return;
+            SoundEngine.playClick();
+            gameState.seqPicked.splice(pos, 1);
+            const poolBtn = document.querySelector(`#seq-pool .seq-tile[data-idx="${item.poolIdx}"]`);
+            if (poolBtn) poolBtn.disabled = false;
+            refreshSequenceTray(ch);
+        };
+        tray.appendChild(chip);
+    });
+
+    submitBtn.disabled = gameState.seqPicked.length !== ch.answerSeq.length;
+}
+
+function clearSequenceTray() {
+    if (gameState.isLocked || gameState.isPaused) return;
+    const ch = shuffledChallenges[gameState.currentIndex];
+    if (!ch || ch.type !== 'sequence') return;
+    gameState.seqPicked = [];
+    document.querySelectorAll('#seq-pool .seq-tile').forEach(b => { b.disabled = false; });
+    refreshSequenceTray(ch);
+}
+
+function submitSequenceAnswer() {
+    if (gameState.isLocked || gameState.isPaused || !gameState.started) return;
+    const ch = shuffledChallenges[gameState.currentIndex];
+    if (!ch || ch.type !== 'sequence') return;
+
+    const userSeq = gameState.seqPicked.map(x => x.value);
+    const isCorrect = userSeq.length === ch.answerSeq.length &&
+        userSeq.every((v, idx) => v === ch.answerSeq[idx]);
+
+    const tray = document.getElementById('seq-tray');
+    document.getElementById('btn-seq-submit').disabled = true;
+    document.getElementById('btn-seq-clear').disabled = true;
+    document.querySelectorAll('#seq-pool .seq-tile').forEach(b => { b.disabled = true; });
+
+    handleChallengeOutcome(isCorrect, tray, ch);
+}
+
+function checkMcqAnswer(selected, buttonEl) {
     if (gameState.isLocked || gameState.isPaused || !gameState.started) return;
     if (buttonEl.classList.contains('eliminated')) return;
 
-    gameState.isLocked = true;
-    clearInterval(gameState.timerInterval);
-    updateLifelinesUI();
-
-    const qData = shuffledQuestions[gameState.currentQuestion];
-    const correct = qData.a;
-    gameState.answeredCount++;
-
+    const ch = shuffledChallenges[gameState.currentIndex];
     const allButtons = document.querySelectorAll('.options-grid button');
     allButtons.forEach(btn => { btn.disabled = true; });
 
-    showExplanation(qData.exp);
-
-    if (selected === correct) {
+    const isCorrect = selected === ch.a;
+    if (isCorrect) {
         buttonEl.classList.add('correct');
+    } else {
+        buttonEl.classList.add('wrong');
+        allButtons[ch.a].classList.add('correct');
+    }
+
+    handleChallengeOutcome(isCorrect, buttonEl, ch);
+}
+
+function handleChallengeOutcome(isCorrect, anchorEl, ch) {
+    gameState.isLocked = true;
+    clearInterval(gameState.timerInterval);
+    updateLifelinesUI();
+    gameState.answeredCount++;
+
+    document.getElementById('explanation-text').textContent = ch.exp;
+    document.getElementById('explanation-box').classList.remove('hidden');
+
+    if (isCorrect) {
+        if (ch.type === 'sequence') document.getElementById('seq-tray').classList.add('correct');
+
         gameState.correctCount++;
         gameState.combo++;
         updateComboDisplay();
         showCombo(gameState.combo);
 
         SoundEngine.playCorrect(gameState.combo);
-        addScore(100 + gameState.timeLeft * 4, buttonEl);
+        addScore(100 + gameState.timeLeft * 4, anchorEl);
         gameState.ticketsSold++;
         document.getElementById('sold').textContent = gameState.ticketsSold;
 
-        triggerServeVisuals();
         Module.ccall("serveCustomer", "number", [], []);
         updateFifoVisualizer('DEQUEUE()', 'dequeue');
 
-        showToast("🎟️ Correct! Ticket printed & customer served!", 'success', '✅');
+        showToast("🎟️ Ticket issued! Customer served!", 'success', '✅');
         launchConfetti(60);
 
-        gameState.currentQuestion++;
+        gameState.currentIndex++;
 
         setTimeout(() => {
             const remaining = Module.ccall("getCustomers", "number", [], []);
@@ -1219,18 +1121,22 @@ function checkAnswer(selected, buttonEl) {
                 handleQueueCleared();
                 return;
             }
-            updateQueue();
+            syncVisualQueue();
             updateCurrentCustomer();
-            loadQuestion();
+            loadChallenge();
         }, CONFIG.ANSWER_DELAY_CORRECT);
 
     } else {
-        buttonEl.classList.add('wrong');
-        allButtons[correct].classList.add('correct');
+        if (ch.type === 'sequence') {
+            const tray = document.getElementById('seq-tray');
+            tray.classList.add('wrong');
+            tray.innerHTML = ch.answerSeq.map(v => `<span class="seq-picked">${v}</span>`).join('');
+        }
 
         gameState.combo = 0;
         updateComboDisplay();
         SoundEngine.playWrong();
+        if (hallScene) hallScene.triggerWrong();
 
         const diff = DIFFICULTIES[gameState.difficulty];
         Module.ccall("increaseAnger", "number", ["number"], [diff.angerWrong]);
@@ -1241,27 +1147,25 @@ function checkAnswer(selected, buttonEl) {
         if (isGameOver) return;
 
         if (anger >= 100) {
-            setTimeout(() => handleCustomerStormOff(), 800);
+            setTimeout(() => handleCustomerStormOff(), 850);
         } else {
-            gameState.currentQuestion++;
-            setTimeout(() => loadQuestion(), CONFIG.ANSWER_DELAY_WRONG);
+            gameState.currentIndex++;
+            setTimeout(() => loadChallenge(), CONFIG.ANSWER_DELAY_WRONG);
         }
     }
 }
 
-// ===== WAVE CLEAR / GAME OVER / WIN =====
+// ===== WAVE CLEAR / END SCREEN =====
 function handleQueueCleared() {
     if (gameState.mode === 'classic') {
         gameWin();
         return;
     }
 
-    // Endless Rush: start next wave!
     gameState.wave++;
     SoundEngine.playWaveClear();
     launchConfetti(110);
 
-    // Reward player between waves: +1 random lifeline & +250 wave clear bonus
     gameState.score += 250;
     document.getElementById('score').textContent = gameState.score;
     document.getElementById('wave-label').textContent = `Served (Wave ${gameState.wave})`;
@@ -1269,30 +1173,25 @@ function handleQueueCleared() {
     const keys = ['fifty', 'coffee', 'skip'];
     const gift = pick(keys);
     gameState.lifelines[gift]++;
-    const giftName = gift === 'fifty' ? '✂️ 50/50' : gift === 'coffee' ? '☕ Coffee' : '⏭️ Skip';
+    const giftName = gift === 'fifty' ? '✂️ 50/50' : gift === 'coffee' ? '☕ Espresso' : '⏭️ Skip';
 
     showToast(`🌊 Wave ${gameState.wave - 1} Cleared! +250 pts & +1 ${giftName}!`, 'success', '🏆');
 
-    // Re-enqueue 5 fresh customers into the C/WASM circular queue
     Module.ccall("gameInit", null, [], []);
     gameState.customerIdCounter += 5;
 
-    updateQueue(true);
+    syncVisualQueue(true);
     updateFifoVisualizer('ENQUEUE x5', 'enqueue');
     updateCurrentCustomer();
-    loadQuestion();
-}
-
-function getAccuracy() {
-    if (gameState.answeredCount === 0) return '0%';
-    return `${Math.round((gameState.correctCount / gameState.answeredCount) * 100)}%`;
+    loadChallenge();
 }
 
 function populateEndStats() {
+    const acc = gameState.answeredCount === 0 ? '0%' : `${Math.round((gameState.correctCount / gameState.answeredCount) * 100)}%`;
     document.getElementById('final-score').textContent = gameState.score;
     document.getElementById('final-tickets').textContent = gameState.ticketsSold;
     document.getElementById('final-combo').textContent = `x${gameState.bestCombo}`;
-    document.getElementById('final-accuracy').textContent = getAccuracy();
+    document.getElementById('final-accuracy').textContent = acc;
     document.getElementById('new-record-badge').classList.toggle('hidden', gameState.score === 0 || gameState.score < gameState.highScore);
 }
 
@@ -1300,7 +1199,6 @@ function gameOver(message) {
     clearInterval(gameState.timerInterval);
     gameState.isLocked = true;
     gameState.started = false;
-
     document.getElementById('overlay-icon').textContent = '💀';
     document.getElementById('overlay-title').textContent = 'Shift Over';
     document.getElementById('overlay-message').textContent = message;
@@ -1312,11 +1210,9 @@ function gameWin() {
     clearInterval(gameState.timerInterval);
     gameState.isLocked = true;
     gameState.started = false;
-
     SoundEngine.playWaveClear();
     launchConfetti(120);
     setTimeout(() => launchConfetti(80), 450);
-
     document.getElementById('overlay-icon').textContent = '🏆';
     document.getElementById('overlay-title').textContent = 'Shift Complete!';
     document.getElementById('overlay-message').textContent = 'All 5 customers served with DSA mastery!';
@@ -1324,10 +1220,10 @@ function gameWin() {
     document.getElementById('game-over-overlay').classList.remove('hidden');
 }
 
-// ===== START / RESTART / PAUSE =====
+// ===== START / PAUSE / MENU =====
 function startNewShift() {
     if (!wasmReady) {
-        showToast("Game engine is still loading...", 'info', '⏳');
+        showToast("C/WASM engine is still initializing...", 'info', '⏳');
         return;
     }
 
@@ -1344,7 +1240,7 @@ function startNewShift() {
     gameState.bestCombo = 0;
     gameState.answeredCount = 0;
     gameState.correctCount = 0;
-    gameState.currentQuestion = 0;
+    gameState.currentIndex = 0;
     gameState.isLocked = false;
     gameState.isPaused = false;
     gameState.customerAppearances = [];
@@ -1364,14 +1260,15 @@ function startNewShift() {
     updateLifelinesUI();
 
     Module.ccall("gameInit", null, [], []);
-    shuffleQuestions();
+    shuffleChallenges();
     for (let i = 1; i <= 5; i++) getAppearance(i);
 
-    updateQueue(true);
+    syncVisualQueue(true);
     updateFifoVisualizer('ENQUEUE x5', 'enqueue');
     updateCurrentCustomer();
-    loadQuestion();
+    loadChallenge();
     SoundEngine.playBell();
+    if (hallScene) hallScene.ringBell();
 }
 
 function togglePause(forceState) {
@@ -1389,7 +1286,7 @@ function openModeMenu() {
     document.getElementById('start-overlay').classList.remove('hidden');
 }
 
-// ===== UI EVENT WIRING =====
+// ===== EVENT WIRING =====
 document.getElementById('mode-choices').addEventListener('click', (e) => {
     const btn = e.target.closest('.choice-btn');
     if (!btn) return;
@@ -1424,23 +1321,19 @@ document.getElementById('btn-sound').addEventListener('click', () => {
 
 document.getElementById('btn-bell').addEventListener('click', () => {
     SoundEngine.playBell();
-    const bellProp = document.getElementById('desk-bell-prop');
-    if (bellProp) {
-        bellProp.classList.remove('ringing');
-        void bellProp.offsetWidth;
-        bellProp.classList.add('ringing');
-    }
+    if (hallScene) hallScene.ringBell();
     if (gameState.started) {
         const app = getAppearance(getActiveCustomerId());
-        document.getElementById('speech-text').textContent = `${app.name}: "Yes! Right here at the counter!"`;
+        document.getElementById('speech-text').textContent = `"Yes! ${app.name} is right here at the counter!"`;
     }
 });
 
 document.getElementById('lifeline-5050').addEventListener('click', useFiftyFifty);
 document.getElementById('lifeline-coffee').addEventListener('click', useCoffee);
 document.getElementById('lifeline-skip').addEventListener('click', useSkip);
+document.getElementById('btn-seq-clear').addEventListener('click', clearSequenceTray);
+document.getElementById('btn-seq-submit').addEventListener('click', submitSequenceAnswer);
 
-// Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
     if (!gameState.started) return;
     const key = e.key.toLowerCase();
@@ -1456,11 +1349,18 @@ document.addEventListener('keydown', (e) => {
     }
     if (gameState.isPaused || gameState.isLocked) return;
 
-    const optionMap = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
-    if (key in optionMap && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const idx = optionMap[key];
-        const btn = document.querySelectorAll('.options-grid button')[idx];
-        if (btn && !btn.disabled) checkAnswer(idx, btn);
+    const ch = shuffledChallenges[gameState.currentIndex];
+    if (ch && ch.type !== 'sequence') {
+        const optionMap = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
+        if (key in optionMap && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const idx = optionMap[key];
+            const btn = document.querySelectorAll('.options-grid button')[idx];
+            if (btn && !btn.disabled) checkMcqAnswer(idx, btn);
+            return;
+        }
+    } else if (ch && ch.type === 'sequence' && key === 'enter') {
+        const sub = document.getElementById('btn-seq-submit');
+        if (sub && !sub.disabled) submitSequenceAnswer();
         return;
     }
 
@@ -1469,19 +1369,36 @@ document.addEventListener('keydown', (e) => {
     if (key === 's') useSkip();
 });
 
-// ===== WASM MODULE INIT =====
+// ===== INIT SCENE & WASM =====
+window.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('hall-canvas');
+    if (canvas && typeof TicketHallScene === 'function') {
+        hallScene = new TicketHallScene(
+            canvas,
+            () => {
+                SoundEngine.playBell();
+                showToast('🔔 Ding! Next customer called!', 'info', '🔔');
+            },
+            (app) => {
+                SoundEngine.playClick();
+                showToast(`${app.isVip ? '👑 VIP ' : ''}${app.name}: "${app.speech}"`, 'info', '💬');
+            }
+        );
+    }
+});
+
 var Module = {
     onRuntimeInitialized: function() {
         wasmReady = true;
         console.log("🎟️ Ticket Counter WASM Engine Loaded!");
 
         Module.ccall("gameInit", null, [], []);
-        shuffleQuestions();
+        shuffleChallenges();
         for (let i = 1; i <= 5; i++) getAppearance(i);
 
         document.getElementById('high-score').textContent = gameState.highScore;
         updateLivesDisplay();
-        updateQueue(false);
+        syncVisualQueue(true);
         updateCurrentCustomer();
         document.getElementById('status').textContent = '✅ C/WASM FIFO Engine Ready';
     }
